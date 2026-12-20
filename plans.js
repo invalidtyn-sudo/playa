@@ -22,29 +22,28 @@ function eventInfo(e){
 return '<strong>'+label(e.day)+' · '+esc(e.time)+'</strong>'+notes([place(e.pid)?.name||e.address,...e.people.map(id=>by('clients',id)?.name)].filter(Boolean).join(' · '))+notes(e.note)
 }
 function assignPlan(pid=''){
-let free=upcoming().filter(e=>!e.workout?.trim())
+let sessions=upcoming()
 let p=by('plans',pid)
 show(`<div class="row"><h2>Виберіть заняття</h2>${closeBtn()}</div><p>${disciplines[discipline]}${p?' · '+esc(p.title):''}</p>`+
-(free.map(e=>`<article>${eventInfo(e)}${btn(p?'Прив’язати до заняття':'Вибрати заготовку',p?`linkPlan('${e.id}','${pid}')`:`pickWorkout('${e.id}')`,'primary wide')}</article>`).join('')||
-'<div class="blank">Немає запланованих занять без плану. Перевірте графік або додайте заняття.</div>'+btn('Перейти до графіка','modal.close();go(2)','wide')))
+(sessions.map(e=>`<article>${eventInfo(e)}${e.workout?.trim()?notes("Є план · "+e.workout.split("\n")[0]):""}${btn(p?'Прив’язати до заняття':'Вибрати заготовку',p?`linkPlan('${e.id}','${pid}')`:`pickWorkout('${e.id}')`,'primary wide')}</article>`).join('')||
+'<div class="blank">Немає запланованих занять. Перевірте графік або додайте заняття.</div>'+btn('Перейти до графіка','modal.close();go(2)','wide')))
 }
 function linkPlan(id,pid){
-if(!upcoming().some(e=>e.id===id&&!e.workout?.trim()))return warn('Заняття вже недоступне')
-templates=false
-applyWorkout(id,pid,false)
+if(!upcoming().some(e=>e.id===id))return warn('Заняття вже недоступне')
+applyWorkout(id,pid,true)
 }
 function detachPlan(id){
-if(confirm('Прибрати план із заняття? Заняття й заготовка залишаться.'))save({...data,events:data.events.map(e=>e.id===id?{...e,workout:'',templateId:''}:e)})
+if(confirm('Видалити весь план із заняття? Заняття й заготовка залишаться.'))save({...data,events:data.events.map(e=>e.id===id?{...e,workout:'',templateId:''}:e)})
 }
 function planItems(){
 const items=data.plans.filter(p=>p.kind===discipline)
 if(!templates){
 const linked=upcoming().filter(e=>e.workout?.trim())
-return btn('＋ Прив’язати заготовку','assignPlan()','wide')+(linked.map(e=>`<article>${eventInfo(e)}<h2>${esc(e.workout.split('\n')[0])}</h2><details><summary>План тренування</summary>${notes(e.workout)}</details><div class="actions">${btn('Змінити',`pickWorkout('${e.id}')`)}${btn('Відв’язати',`detachPlan('${e.id}')`,'danger')}</div></article>`).join('')||'<div class="blank">Немає планів на найближчі заняття.</div>')+
-(!items.length?btn('Створити заготовку','planForm()','wide'):'')
+return (!items.length?btn('Створити заготовку','planForm()','wide'):'')+
+(linked.map(e=>`<article>${eventInfo(e)}<h2>${esc(e.workout.split('\n')[0])}</h2><details><summary>План тренування</summary>${notes(e.workout)}</details><div class="actions">${btn('Плани заняття',`editWorkout('${e.id}')`)}</div></article>`).join('')||'<div class="blank">Немає планів на найближчі заняття.</div>')
 }
 return items.map(x=>`<article><h2>${esc(x.title)}</h2><details><summary>Вправи та нотатки</summary>${notes(x.steps)}${notes(x.note)}</details>
-${btn('Прив’язати до заняття',`assignPlan('${x.id}')`,'primary wide')}<div class="actions">${btn('Нове заняття',`edit('events','','',day,'${x.id}')`)}${btn('Редагувати',`planForm('${x.id}')`)}${btn('Видалити',`removeItem('plans','${x.id}')`,'danger')}</div></article>`).join('')+btn('＋ Нова заготовка','planForm()','wide')
+${btn('Прив’язати до заняття',`assignPlan('${x.id}')`,'primary wide')}<div class="actions">${btn('Редагувати',`planForm('${x.id}')`)}${btn('Видалити',`removeItem('plans','${x.id}')`,'danger')}</div></article>`).join('')+btn('＋ Нова заготовка','planForm()','wide')
 }
 function workoutText(p){return [p.title,p.steps,p.note].filter(Boolean).join('\n\n')}
 function setupWorkout(f,v){
@@ -63,9 +62,9 @@ picker.value=selected
 }
 picker.onchange=()=>{
 let p=by('plans',picker.value)
-if(p&&box.value.trim()&&box.value!==workoutText(p)&&!confirm('Замінити текст плану цього заняття?')){
+if(p&&box.value.trim()){
 picker.value=selected
-return
+return confirmWorkout(box.value,p,()=>{selected=picker.value=p.id;box.value=workoutText(p)})
 }
 if(p)box.value=workoutText(p)
 selected=picker.value
@@ -93,14 +92,67 @@ const choices=data.plans.filter(p=>p.template&&disciplines[p.kind]===sport)
 show(`<div class="row"><h2>Заготовки</h2>${closeBtn()}</div><strong>${sport} · ${label(e.day)} · ${esc(e.time)}</strong>${notes(place(e.pid)?.name||e.address)}${notes(e.people.map(i=>by('clients',i)?.name).join(', '))}
 ${existing?'<details><summary>Поточний план</summary>'+notes(e.workout)+'</details>':''}
 ${choices.map(p=>`<section class="panel"><h2>${esc(p.title)}</h2><details><summary>Переглянути вправи</summary>${notes(p.steps)}${notes(p.note)}</details>
-${btn(existing?'Додати в кінець':'Додати до заняття',`applyWorkout('${id}','${p.id}',false)`,'primary wide')}
-${existing?btn('Замінити план',`applyWorkout('${id}','${p.id}',true)`,'wide'):''}</section>`).join('')||'<div class="blank">Для цього напряму ще немає заготовок.<p>Створіть першу в розділі «Плани» → «'+sport+'» → «Заготовки».</p></div>'}`)
+${btn(existing?'Замінити план':'Додати до заняття',`applyWorkout('${id}','${p.id}')`,'primary wide')}</section>`).join('')||'<div class="blank">Для цього напряму ще немає заготовок.<p>Створіть першу в розділі «Плани» → «'+sport+'» → «Заготовки».</p></div>'}`)
 }
-function applyWorkout(id,pid,replace){
+function applyWorkout(id,pid,fromLibrary=false){
 const e=by('events',id),p=by('plans',pid)
 if(!e||!p?.template||disciplines[p.kind]!==eventSports[e.sport])return warn('Заготовка недоступна')
-if(replace&&!confirm('Замінити поточний план цього заняття?'))return
-const workout=[!replace&&e.workout?.trim(),workoutText(p)].filter(Boolean).join('\n\n')
-save({...data,events:data.events.map(x=>x.id===id?{...x,workout,templateId:p.id}:x)})
+const commit=()=>{
+if(fromLibrary)templates=false
+save({...data,events:data.events.map(x=>x.id===id?{...x,workout:workoutText(p),templateId:p.id}:x)})
+}
+if(e.workout?.trim())return confirmWorkout(e.workout,p,commit)
+commit()
 }
 
+
+function workoutParts(e){
+const library=data.plans.filter(p=>p.template&&disciplines[p.kind]===eventSports[e.sport])
+const parts=[]
+let rest=e.workout
+while(rest){
+const match=library.find(p=>workoutText(p)===rest)||library.find(p=>rest.startsWith(workoutText(p)+'\n\n'))
+if(!match)return [{text:e.workout,id:e.templateId||''}]
+const text=workoutText(match)
+parts.push({text,id:match.id})
+rest=rest.slice(text.length+2)
+}
+return parts
+}
+function editWorkout(id){
+const e=by('events',id)
+if(!e)return
+const parts=workoutParts(e)
+const action=(name,path,cls)=>'<button type="button" class="'+cls+'" title="'+name+'" aria-label="'+name+'">'+icon(path,name)+'</button>'
+const meta=[place(e.pid)?.name||e.address,...e.people.map(id=>by('clients',id)?.name)].filter(Boolean).join(' · ')
+show('<div class="planEditor"><div class="peHead"><div><h2>План тренування</h2><div class="peDate">'+esc(eventSports[e.sport])+' · '+esc(label(e.day))+' · '+esc(e.time)+'</div></div>'+
+action('Закрити','M6 6l12 12M6 18L18 6','peClose')+'</div><div class="peBody">'+
+(meta?'<div class="peMeta">'+esc(meta)+'</div>':'')+notes(e.note)+
+
+parts.map((part,i)=>'<div class="peLine"><details><summary>'+esc(part.text.split('\n')[0]||'План '+(i+1))+'</summary>'+notes(part.text.split('\n').slice(1).join('\n').trim())+'</details>'+
+action('Видалити план '+(i+1),'M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6','peDelete')+'</div>').join('')+'</div></div>')
+modal.querySelector('.peClose').onclick=()=>modal.close()
+modal.querySelectorAll('.peDelete').forEach((button,i)=>button.onclick=()=>{
+const remaining=parts.filter((_,n)=>n!==i)
+planNotice('Видалити план?', '«'+parts[i].text.split('\n')[0]+'» буде прибрано лише з цього заняття. Заготовка залишиться.', 'Видалити',()=>{
+const workout=remaining.map(part=>part.text).join('\n\n')
+const templateId=remaining.length===1?remaining[0].id:''
+save({...data,events:data.events.map(x=>x.id===id?{...x,workout,templateId}:x)})
+},true)
+})
+}
+function confirmWorkout(text,p,commit){
+if(text.trim()===workoutText(p).trim())return planNotice('План уже додано','Ця заготовка вже є в занятті. Повторно її не додано.')
+planNotice('Заняття вже має план','Замінити весь поточний план на «'+p.title+'»? Попередній текст буде замінено.', 'Замінити',commit)
+}
+function planNotice(title,message,ok,commit,danger=false){
+const dialog=document.createElement('dialog')
+dialog.className='planNotice'
+dialog.setAttribute('aria-labelledby','planNoticeTitle')
+dialog.innerHTML='<h2 id="planNoticeTitle">'+esc(title)+'</h2><p>'+esc(message)+'</p><div><button autofocus>'+(ok?'Скасувати':'Зрозуміло')+'</button>'+(ok?'<button class="'+(danger?'danger':'primary')+'">'+ok+'</button>':'')+'</div>'
+document.body.append(dialog)
+dialog.onclose=()=>dialog.remove()
+dialog.querySelector('button').onclick=()=>dialog.close()
+if(ok)dialog.querySelector('button:last-child').onclick=()=>{dialog.close();commit()}
+dialog.showModal()
+}

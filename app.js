@@ -18,10 +18,18 @@ if(g){g.innerHTML+='<animateTransform attributeName="gradientTransform" type="tr
 }
 window.effects?.(tab===3?-1:tab,discipline)
 const icons=["titanium-calendar.png","titanium-projects.png","titanium-timer.png","titanium-plans.png"],nav=$('#nav')
-if(!nav.children.length)nav.innerHTML=titles.map((t,n)=>btn('<img alt="" draggable="false" width="39" height="39" src="'+icons[n]+'">'+t,'go('+n+')')).join('')
-nav.style.setProperty('--slide',tab*100+'%')
-Array.from(nav.children).forEach((el,n)=>{el.classList.toggle('on',n===tab);el.removeAttribute('aria-current')})
-$('#nav').children[tab].setAttribute('aria-current','page')}
+if(!nav.children.length){
+nav.innerHTML=titles.map((t,n)=>btn('<img alt="" draggable="false" width="39" height="39" src="'+icons[n]+'">'+t,'go('+n+')')).join('')
+mountCoachTools(nav)
+}
+const index=tab<2?tab:tab+1
+nav.style.setProperty('--slide',index*100+'%')
+Array.from(nav.children).forEach((el,n)=>{
+el.classList.toggle('on',n===index)
+if(n===index)el.setAttribute('aria-current','page')
+else el.removeAttribute('aria-current')
+})
+}
 window.addEventListener('DOMContentLoaded',boot,{once:true})
 if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
 
