@@ -62,6 +62,7 @@ function mountCoachTools(nav){
  let bell,lastCue=''
  const voices=new Set()
  function silence(){
+  playId++;player?.pause()
   for(const node of voices){try{node.stop()}catch{}}
   voices.clear()
  }
@@ -98,7 +99,7 @@ function mountCoachTools(nav){
   }catch{}
   priorMode=null
  }
- function enableAudio(){
+ function enableAudio(forceContext=false){
   clearTimeout(releaseJob)
   try{
    const session=navigator.audioSession
@@ -108,6 +109,7 @@ function mountCoachTools(nav){
    }
   }catch{}
   try{
+   if(useMedia&&!forceContext)return
    if(!audio||audio.state==='closed'){
     audio=new (window.AudioContext||window.webkitAudioContext)()
     bell=glove=null
@@ -116,12 +118,12 @@ function mountCoachTools(nav){
   }catch{}
  }
  function restoreSound(){
-  if(timer.start!==null&&!document.hidden&&audio?.state!=='running')enableAudio()
+  if(!useMedia&&timer.start!==null&&!document.hidden&&audio?.state!=='running')enableAudio()
  }
  document.addEventListener('visibilitychange',restoreSound)
  document.addEventListener('click',restoreSound,true)
  function signal(kind,delay=0){
-  if(audio?.state!=='running')enableAudio()
+  if(audio?.state!=='running')enableAudio(true)
   if(!audio||audio.state==='closed')return
   try{
    const at=audio.currentTime+delay
@@ -159,20 +161,66 @@ function mountCoachTools(nav){
    voices.add(node)
   }catch{}
  }
+ // Use one HTML media player for iOS. Mix delayed hits into the same clip.
+ const useMedia=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
+ const clips=new Map()
+ let player,playId=0
+ function clipURL(parts){
+  const key=JSON.stringify(parts)
+  if(clips.has(key))return clips.get(key)
+  const rate=44100
+  const tracks=parts.map(([kind,delay=0])=>{
+   let samples,volume=1
+   if(kind==='bell'){samples=bellSamples(rate);volume=.78}
+   else if(kind==='warn'){samples=gloveSamples(rate);volume=.94}
+   else{
+    const hz=kind==='rest'?530:820,len=kind==='rest'?.36:.13
+    samples=new Float32Array(Math.ceil(rate*len))
+    for(let i=0;i<samples.length;i++){
+     const t=i/rate
+     samples[i]=Math.sin(2*Math.PI*hz*t)*.24*Math.min(1,t/.006)*Math.exp(-4*t/len)
+    }
+   }
+   return {samples,volume,start:Math.round(delay*rate)}
+  })
+  const pcm=new Float32Array(Math.max(...tracks.map(t=>t.start+t.samples.length)))
+  for(const {samples,volume,start} of tracks)
+   for(let i=0;i<samples.length;i++)pcm[start+i]+=samples[i]*volume
+  const buffer=new ArrayBuffer(44+pcm.length*2),v=new DataView(buffer)
+  function tag(pos,str){for(let i=0;i<str.length;i++)v.setUint8(pos+i,str.charCodeAt(i))}
+  tag(0,'RIFF');v.setUint32(4,buffer.byteLength-8,true);tag(8,'WAVEfmt ')
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true)
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true)
+  tag(36,'data');v.setUint32(40,pcm.length*2,true)
+  for(let i=0;i<pcm.length;i++)v.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,pcm[i])),true)
+  const url=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}))
+  clips.set(key,url)
+  return url
+ }
+ function sound(...parts){
+  const fallback=()=>parts.forEach(args=>signal(...args))
+  if(!useMedia)return fallback()
+  const id=++playId
+  try{
+   player??=new Audio()
+   player.src=clipURL(parts)
+   player.play().catch(()=>{if(playId===id)fallback()})
+  }catch{fallback()}
+ }
  function cue(label,left){
   const key=label+'|'+left
   if(key===lastCue)return
   lastCue=key
   if(label==='Завершено'){
-   for(const delay of [0,.4,.8])signal('bell',delay)
+   sound(['bell'],['bell',.4],['bell',.8])
   }else if(label==='Підготовка'){
-   if(left<=3)signal('count')
+   if(left<=3)sound(['count'])
   }else if(label.startsWith('Раунд')){
-   if(label!==phase)signal('bell')
-   else if(left===10&&settings[1]>10){signal('warn');signal('warn',.36);signal('warn',.72)}
+   if(label!==phase)sound(['bell'])
+   else if(left===10&&settings[1]>10)sound(['warn'],['warn',.36],['warn',.72])
   }else if(label!==phase){
-   signal('bell')
-   if(label.startsWith('Відпочинок')&&left>1)signal('rest',.35)
+   if(label.startsWith('Відпочинок')&&left>1)sound(['bell'],['rest',.35])
+   else sound(['bell'])
   }
  }
  function stage(ms=elapsed(timer)){
@@ -360,8 +408,8 @@ function mountCoachTools(nav){
    timer.elapsed=elapsed(timer);timer.start=null;clearInterval(loop);silence();releaseAudio()
   }else{
    enableAudio()
-   if(!timer.elapsed){silence();lastCue='';phase='';if(settings[3]>3)signal('count')}
-   else phase=stage()[0]
+   if(!timer.elapsed){silence();lastCue='';phase='';if(settings[3]>3)sound(['count'])}
+   else{phase=stage()[0];if(useMedia)sound(['count'])}
    timer.start=performance.now()
    loop=setInterval(tick,100)
   }
