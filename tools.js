@@ -7,11 +7,6 @@ function mountCoachTools(nav){
  const mark=logo.querySelector('path')
  mark.style.fill='url(#toolSilver)'
  mark.setAttribute('shape-rendering','geometricPrecision')
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const shimmer=document.createElementNS('http://www.w3.org/2000/svg','animateTransform')
-  for(const [key,value] of Object.entries({attributeName:'gradientTransform',type:'translate',from:'0 0',to:'2 0.7',dur:'7s',repeatCount:'indefinite'}))shimmer.setAttribute(key,value)
-  gradient.append(shimmer)
- }
  const trigger=document.createElement('button')
  trigger.id='coachTools'
  trigger.setAttribute('aria-controls','coachMenu')

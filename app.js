@@ -12,10 +12,6 @@ html+=projectsView(k,sorted)
 }
 }
 app.innerHTML=html;if(tab===2)syncScheduleTabs()
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-let g=document.querySelector('#silver')
-if(g){g.innerHTML+='<animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0;-1 0" dur="6s" repeatCount="indefinite"/>'}
-}
 window.effects?.(tab===3?-1:tab,discipline)
 const icons=["titanium-calendar.png","titanium-projects.png","titanium-timer.png","titanium-plans.png"],nav=$('#nav')
 if(!nav.children.length){

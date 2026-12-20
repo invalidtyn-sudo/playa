@@ -242,3 +242,19 @@ dialog.roundSetup{width:100%;max-width:none;height:100dvh;max-height:100dvh;back
 .rsWheel span{display:block;height:var(--rsH);line-height:var(--rsH);font-size:clamp(34px,6.5dvh,54px);font-weight:750;letter-spacing:-.055em;text-align:center;scroll-snap-align:center;cursor:pointer;user-select:none}
 .rsHint{text-align:center;margin:0;font-size:14px;color:var(--error)}
 @media(max-height:450px){dialog.roundSetup{--rsH:40px}.rsTop{padding-block:5px}.rsWheel span{font-size:30px}}
+
+/* Animate the SVG colours without moving the mark. */
+@keyframes tatamiSheen{
+ 0%,100%{stop-color:#72eacc}
+ 24%{stop-color:#e9ffff}
+ 38%{stop-color:#fff}
+ 59%{stop-color:#789bcf}
+ 74%{stop-color:#adccf5}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#silver,#toolSilver) stop{animation:tatamiSheen 4.8s ease-in-out infinite}
+ :is(#silver,#toolSilver) stop:nth-child(2){animation-delay:-3.46s}
+ :is(#silver,#toolSilver) stop:nth-child(3){animation-delay:-2.4s}
+ :is(#silver,#toolSilver) stop:nth-child(4){animation-delay:-1.97s}
+ :is(#silver,#toolSilver) stop:nth-child(5){animation-delay:-1.06s}
+}
