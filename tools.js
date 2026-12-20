@@ -90,8 +90,39 @@ function mountCoachTools(nav){
   return out
  }
  let glove
+ let priorMode=null,releaseJob
+ function releaseAudio(){
+  clearTimeout(releaseJob)
+  try{
+   if(priorMode!==null&&navigator.audioSession?.type==='playback')navigator.audioSession.type=priorMode
+  }catch{}
+  priorMode=null
+ }
+ function enableAudio(){
+  clearTimeout(releaseJob)
+  try{
+   const session=navigator.audioSession
+   if(session&&session.type!=='playback'){
+    priorMode??=session.type
+    session.type='playback'
+   }
+  }catch{}
+  try{
+   if(!audio||audio.state==='closed'){
+    audio=new (window.AudioContext||window.webkitAudioContext)()
+    bell=glove=null
+   }
+   if(audio.state!=='running')audio.resume().catch(()=>{})
+  }catch{}
+ }
+ function restoreSound(){
+  if(timer.start!==null&&!document.hidden&&audio?.state!=='running')enableAudio()
+ }
+ document.addEventListener('visibilitychange',restoreSound)
+ document.addEventListener('click',restoreSound,true)
  function signal(kind,delay=0){
-  if(!audio||!['running','suspended'].includes(audio.state))return
+  if(audio?.state!=='running')enableAudio()
+  if(!audio||audio.state==='closed')return
   try{
    const at=audio.currentTime+delay
    const node=(kind==='bell'||kind==='warn')?audio.createBufferSource():audio.createOscillator()
@@ -326,10 +357,10 @@ function mountCoachTools(nav){
  }
  function toggleRound(){
   if(timer.start!==null){
-   timer.elapsed=elapsed(timer);timer.start=null;clearInterval(loop);silence()
+   timer.elapsed=elapsed(timer);timer.start=null;clearInterval(loop);silence();releaseAudio()
   }else{
-   try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}
-   if(!timer.elapsed){silence();lastCue='';phase=''}
+   enableAudio()
+   if(!timer.elapsed){silence();lastCue='';phase='';if(settings[3]>3)signal('count')}
    else phase=stage()[0]
    timer.start=performance.now()
    loop=setInterval(tick,100)
@@ -355,7 +386,7 @@ function mountCoachTools(nav){
   modal.addEventListener('close',()=>modal.removeEventListener('cancel',cancel),{once:true})
   p.querySelector('.rtMin').onclick=minimize
   function reset(){
-   silence();lastCue='';clearInterval(loop);Object.assign(timer,clock());phase='';tick()
+   silence();releaseAudio();lastCue='';clearInterval(loop);Object.assign(timer,clock());phase='';tick()
   }
   p.querySelector('.rtClose').onclick=()=>{
    if((timer.start!==null||timer.elapsed)&&!confirm('Зупинити й закрити таймер?'))return
@@ -370,7 +401,7 @@ function mountCoachTools(nav){
   if(timer.start!==null){
    cue(label,left)
    phase=label
-   if(!left){timer.start=null;timer.elapsed=0;clearInterval(loop)}
+   if(!left){timer.start=null;timer.elapsed=0;clearInterval(loop);releaseJob=setTimeout(releaseAudio,3100)}
   }
   trigger.classList.toggle('timing',timer.start!==null)
   paintRound(label,left)
