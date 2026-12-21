@@ -109,7 +109,7 @@ h2,.section h2,.dayToggle strong{font-size:17px;letter-spacing:-.25px}
 .time{font-size:24px;letter-spacing:-.55px;white-space:nowrap}
 .event .row{flex-wrap:wrap}
 @media(max-width:360px){h2,.section h2,.dayToggle strong{font-size:15px}.time{font-size:20px}.hero strong{font-size:18px}}
-.journalFilters{margin-bottom:12px}.journalFilters>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.journalFilters select{margin-bottom:8px}.journalDay{margin:20px 0 8px}.journalItem{border-bottom:1px solid var(--line)}.journalItem summary{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600}.journalItem summary b{font:18px "Russo One",sans-serif;transform:skewX(-7deg)}.journalItem summary span{flex:1;overflow-wrap:anywhere}.journalItem summary small{display:block;font-weight:400;font-size:13px;margin-top:3px}.journalItem summary:after{content:"";height:7px;width:7px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);margin-right:6px}.journalItem[open]>summary:after{transform:rotate(225deg)}
+.journalFilters{margin-bottom:12px}.journalFilters>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.journalFilters select{margin-bottom:8px}.journalDay{margin:20px 0 8px}
 
 .scheduleTabs{position:relative;isolation:isolate;gap:0;overflow:hidden}
 .scheduleTabs::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:16px;background:var(--card);box-shadow:var(--shadow);pointer-events:none;transition:transform 350ms cubic-bezier(.26,1.32,.43,1)}
@@ -258,3 +258,50 @@ dialog.roundSetup{width:100%;max-width:none;height:100dvh;max-height:100dvh;back
  :is(#silver,#toolSilver) stop:nth-child(4){animation-delay:-1.97s}
  :is(#silver,#toolSilver) stop:nth-child(5){animation-delay:-1.06s}
 }
+
+.switch button.chosen{color:#fff}
+.scheduleTabs::before,.switch:not(.scheduleTabs) button.chosen{background-color:#2451d9}
+@keyframes tatamiButtonFlow{
+ 0%,100%{background-position:0% 35%}
+ 50%{background-position:100% 65%}
+}
+@media (prefers-reduced-motion:no-preference) and (not (forced-colors:active)){
+ button.primary:enabled,.strip button.picked,.grid button.active,
+ .scheduleTabs::before,.switch:not(.scheduleTabs) button.chosen{
+  --flow:linear-gradient(112deg,#173991 0%,#2451d9 22%,#086b91 45%,#1751bd 65%,#343bc2 83%,#173991 100%);
+ }
+ .actions button.primary:enabled{
+  --flow:linear-gradient(112deg,transparent 10%,#23cba828 45%,#2985df19 70%,transparent);
+ }
+ #nav::before{
+  --flow:linear-gradient(112deg,#2859e81a 5%,#12c9bd30 35%,#266be71c 59%,#6a67f62b 84%,#2451d910);
+ }
+ button.primary:enabled,.strip button.picked,.grid button.active,
+ #nav::before,.scheduleTabs::before,.switch:not(.scheduleTabs) button.chosen{
+  background-image:var(--flow);
+  background-size:260% 160%;
+  animation:tatamiButtonFlow 6.5s ease-in-out infinite;
+ }
+}
+.trainingRow{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;margin:10px 0;box-shadow:var(--shadow)}
+.trainingFold>summary,.trainingPlan>summary{list-style:none;cursor:pointer;color:var(--ink)}
+.trainingRow summary::-webkit-details-marker{display:none}
+.trainingFold>summary{display:block;position:relative;padding:15px 58px 15px 16px;border-radius:20px}
+.trainingTop,.trainingPlan>summary,.trainingActions{display:flex;align-items:center;gap:10px}
+.trainingTop b{font:22px "Russo One",sans-serif;transform:skewX(-7deg)}
+.trainingTop span{font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:20px;background:var(--foam);color:var(--mint)}
+.trainingRow[data-sport="1"] .trainingTop span{background:var(--soft);color:var(--blue)}
+.trainingRow[data-sport="0"] .trainingTop span{background:#8263ff22;color:#6044ad}
+[data-theme=dark] .trainingRow[data-sport="0"] .trainingTop span{color:#d0c5ff}
+.trainingTitle{display:block;margin-top:6px;color:var(--sub);font-size:14px;overflow-wrap:anywhere}
+.trainingFold>summary>svg,.trainingMore{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:12px;color:var(--sub)}
+.trainingMore,.trainingFold[open]>summary>svg{display:none}
+.trainingFold[open]+.trainingMore{display:flex;top:7px;transform:none;background:transparent;color:var(--ink)}
+.trainingMore svg{stroke-width:3.5;flex:none}
+.trainingBody{border-top:1px solid var(--line);margin:0 16px;padding-bottom:16px;overflow-wrap:anywhere}
+.trainingPlan>summary,.trainingLink{font-weight:600;font-size:14px;min-height:54px}
+.trainingPlan summary svg:last-child{margin-left:auto;transform:rotate(-90deg)}
+.trainingPlan[open] summary svg:last-child{transform:none}
+.trainingLink{width:100%;background:none;justify-content:flex-start;padding:0}
+.trainingActions>*{flex:1;padding-inline:6px}
+.trainingMark{background:var(--foam);color:var(--mint)}

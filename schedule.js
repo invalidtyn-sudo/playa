@@ -79,8 +79,34 @@ function journalRows(sorted){
  for(const e of rows){
  if(e.day!==prev){html+='<h2 class="journalDay">'+fmt(e.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'})+'</h2>';prev=e.day}
  const persons=e.people.map(id=>by('clients',id)?.name).filter(Boolean).join(', ')
- const title=place(e.pid)?.name||persons||e.address
- html+=`<details class="journalItem"><summary><b>${esc(e.time)}</b><span>${esc(title||eventSports[e.sport])}<small class="${e.status===1?'done':''}">${title?eventSports[e.sport]+' · ':''}${statuses[e.status]}</small></span></summary>${card(e)}</details>`
+ html+=trainingRow(e,persons)
  }
  return html
+}
+
+function trainingRow(e,persons){
+ const project=place(e.pid),address=project?.address||e.address
+ const title=project?.name||persons||address||'Індивідуальне заняття'
+ const plan=e.workout?.trim(),sport=eventSports[e.sport]
+ const arrow=icon('M6 9l6 6 6-6','Розгорнути')
+ const clipboard=icon('M9 5H5v16h14V5h-4M9 3h6v4H9ZM9 12h6M9 16h4','План')
+ return `<div class="trainingRow" data-sport="${e.sport}">
+ <details class="trainingFold"><summary>
+ <span class="trainingTop"><b>${esc(e.time)}</b><span>${esc(sport)}</span></span>
+ <span class="trainingTitle">${esc(title)}</span>
+ ${e.status?'<small class="'+(e.status===1?'done':'muted')+'">'+statuses[e.status]+'</small>':''}
+ ${arrow}</summary>
+ <div class="trainingBody">
+ ${persons!==title?notes(persons):''}${address!==title?notes(address):''}${notes(project?.note)}${notes(e.note)}
+ ${plan?'<details class="trainingPlan"><summary>'+clipboard+'План тренування'+arrow+'</summary>'+notes(plan)+'</details>':btn('Прив’язати заготовку',"pickWorkout('"+e.id+"')",'trainingLink')}
+ <div class="trainingActions">${btn(e.status===1?'Скасувати відмітку':'✓ Проведено',"mark('"+e.id+"')",'trainingMark')}${route(address)}</div>
+ </div></details>
+ <button type="button" class="trainingMore" aria-label="Дії заняття о ${esc(e.time)}" aria-haspopup="dialog" onclick="trainingOptions('${e.id}')">${icon('M4 12h.5m7.5 0h.5m7.5 0h.5','Дії')}</button></div>`
+}
+function trainingOptions(id){
+ const e=by('events',id)
+ if(!e)return
+ show('<div class="row"><h2>'+esc(e.time)+' · '+esc(eventSports[e.sport])+'</h2>'+closeBtn()+'</div>'+
+ btn(icon('M4 16L17 3l4 4L8 20l-5 1Z M14 6l4 4','Змінити')+'Редагувати',"edit('events','"+id+"')",'wide')+
+ (e.workout?.trim()?btn('Плани заняття',"editWorkout('"+id+"')",'wide'):''))
 }

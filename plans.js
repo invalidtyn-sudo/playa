@@ -12,7 +12,7 @@ let templates=false
 const eventSports=[...sports,'Муай-тай']
 function library(value){if(templates!==value){templates=value;refreshPlans()}}
 function plansView(){
-return '<div class="switch disciplines">'+disciplines.map((name,i)=>`<button type="button" title="${name}" aria-label="${name}" aria-pressed="${discipline===i}" onclick="choosePlan(${i})">${portrait(i)}<span>${name}</span></button>`).join('')+'</div><div class="row library">'+btn('Мої плани','library(false)',templates?'':'primary')+btn('Заготовки','library(true)',templates?'primary':'')+'</div>'+
+return '<div class="switch disciplines">'+disciplines.map((name,i)=>`<button type="button" title="${name}" aria-label="${name}" aria-pressed="${discipline===i}" onclick="choosePlan(${i})">${portrait(i)}</button>`).join('')+'</div><div class="row library">'+btn('Мої плани','library(false)',templates?'':'primary')+btn('Заготовки','library(true)',templates?'primary':'')+'</div>'+
 '<div id="planList">'+planItems()+'</div>'
 }
 function upcoming(){
