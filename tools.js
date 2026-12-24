@@ -39,6 +39,36 @@ function mountCoachTools(nav){
  menu.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{toggle(false);open(i)})
  const clock=()=>({elapsed:0,start:null})
  const timer=clock(),watch=clock()
+ // Both clocks share a single screen lock, including in mini mode.
+ let screenLock=null,requestingLock=false
+ const needsScreen=()=>!document.hidden&&(timer.start!==null||watch.start!==null)
+ async function syncScreen(){
+  if(!navigator.wakeLock)return
+  if(!needsScreen()){
+   const previous=screenLock
+   screenLock=null
+   if(previous)await previous.release().catch(()=>{})
+   return
+  }
+  if(requestingLock||screenLock&&!screenLock.released)return
+  requestingLock=true
+  try{
+   const lock=await navigator.wakeLock.request('screen')
+   if(!needsScreen()){await lock.release();return}
+   screenLock=lock
+   lock.addEventListener('release',()=>{
+    if(screenLock===lock)screenLock=null
+   },{once:true})
+  }catch{
+   // iOS may deny a request, for example in power saving mode.
+  }finally{
+   requestingLock=false
+   if(needsScreen()&&screenLock?.released)screenLock=null
+  }
+ }
+ document.addEventListener('visibilitychange',syncScreen)
+ document.addEventListener('click',()=>{if(needsScreen()&&!screenLock)syncScreen()})
+
  let settings=[4,30,15,5,30],audio,loop,phase=''
  const elapsed=c=>c.elapsed+(c.start===null?0:performance.now()-c.start)
  const fmtTime=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':')
@@ -413,7 +443,7 @@ function mountCoachTools(nav){
    timer.start=performance.now()
    loop=setInterval(tick,100)
   }
-  tick()
+  syncScreen();tick()
  }
  pause.onclick=toggleRound
  function openRound(){
@@ -434,7 +464,7 @@ function mountCoachTools(nav){
   modal.addEventListener('close',()=>modal.removeEventListener('cancel',cancel),{once:true})
   p.querySelector('.rtMin').onclick=minimize
   function reset(){
-   silence();releaseAudio();lastCue='';clearInterval(loop);Object.assign(timer,clock());phase='';tick()
+   silence();releaseAudio();lastCue='';clearInterval(loop);Object.assign(timer,clock());phase='';syncScreen();tick()
   }
   p.querySelector('.rtClose').onclick=()=>{
    if((timer.start!==null||timer.elapsed)&&!confirm('Зупинити й закрити таймер?'))return
@@ -449,7 +479,7 @@ function mountCoachTools(nav){
   if(timer.start!==null){
    cue(label,left)
    phase=label
-   if(!left){timer.start=null;timer.elapsed=0;clearInterval(loop);releaseJob=setTimeout(releaseAudio,3100)}
+   if(!left){timer.start=null;timer.elapsed=0;syncScreen();clearInterval(loop);releaseJob=setTimeout(releaseAudio,3100)}
   }
   trigger.classList.toggle('timing',timer.start!==null)
   paintRound(label,left)
@@ -463,11 +493,11 @@ function mountCoachTools(nav){
    p.querySelector('output').textContent=fmtTime(Math.floor(ms/1000))+'.'+Math.floor(ms%1000/100)
    start.textContent=watch.start!==null?'Пауза':watch.elapsed?'Продовжити':'Старт'
   }
-  p.querySelector('.resetClock').onclick=()=>{Object.assign(watch,clock());paint()}
+  p.querySelector('.resetClock').onclick=()=>{Object.assign(watch,clock());syncScreen();paint()}
   start.onclick=()=>{
    if(watch.start===null)watch.start=performance.now()
    else{watch.elapsed=elapsed(watch);watch.start=null}
-   paint()
+   syncScreen();paint()
   }
   paint()
   const refresh=setInterval(paint,100)
