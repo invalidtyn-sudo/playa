@@ -1,6 +1,3 @@
-function card(e){
-let p=place(e.pid),a=p?.address||e.address
-return `<article class="event ${e.sport?"punch":""}"><div class="row"><span class="time">${esc(e.time)}</span><span class="badge ${e.sport?'orange':''}">${eventSports[e.sport]}</span><small class="${e.status===1?'done':''}">${statuses[e.status]}</small></div><h2>${esc(p?.name||a||'Індивідуальне заняття')}</h2>${notes(p?.address)}${notes(p?.note)}${notes(e.people.map(id=>by('clients',id)?.name).join(', '))}${e.workout?'<details><summary>План тренування</summary>'+notes(e.workout)+'</details>':''}${notes(e.note)}${(tab===2||(e.status===0&&e.day>=today()))?(e.workout?.trim()?'<div class="actions">'+btn('Плани заняття',`editWorkout('${e.id}')`)+'</div>':btn('Прив’язати заготовку',`pickWorkout('${e.id}')`,'wide')):''}<div class="actions">${btn(e.status===1?'Скасувати відмітку':'✓ Проведено',`mark('${e.id}')`,'primary')}${route(a)}${editBtn('events',e.id)}</div></article>`}
 function mark(id){save({...data,events:data.events.map(e=>e.id===id?{...e,status:e.status===1?0:1}:e)})}
 const schedule=document.querySelector('#schedule')
 let monthDay
@@ -23,7 +20,7 @@ const title=label(d)+(d===today()?' · сьогодні':''),plus=btn('＋',`edi
 if(!list.length){html+=`<div class="row section"><h2>${title}</h2>${plus}</div><small>Вільний день</small>`;continue}
 const key=(fullSchedule?'month-':'week-')+d,opened=openDays.has(key)
 const hint='Занять: '+list.length+' · '+list.slice(0,3).map(e=>e.time).join(', ')+(list.length>3?'…':'')
-html+=`<div class="row section"><button class="dayToggle" aria-expanded="${opened}" aria-controls="${key}" onclick="toggleDay(this)"><span><strong style="display:block;font-weight:700">${title}</strong><small>${esc(hint)}</small></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${plus}</div><div id="${key}" ${opened?'':'hidden'}>${list.map(card).join('')}</div>`
+html+=`<div class="row section"><button class="dayToggle" aria-expanded="${opened}" aria-controls="${key}" onclick="toggleDay(this)"><span><strong style="display:block;font-weight:700">${title}</strong><small>${esc(hint)}</small></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${plus}</div><div id="${key}" ${opened?'':'hidden'}>${list.map(e=>trainingRow(e)).join('')}</div>`
 }
 
 return html
@@ -78,13 +75,14 @@ function journalRows(sorted){
  let prev='',html='<small>Усього занять: '+rows.length+'</small>'
  for(const e of rows){
  if(e.day!==prev){html+='<h2 class="journalDay">'+fmt(e.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'})+'</h2>';prev=e.day}
- const persons=e.people.map(id=>by('clients',id)?.name).filter(Boolean).join(', ')
- html+=trainingRow(e,persons)
+ html+=trainingRow(e)
  }
  return html
 }
 
-function trainingRow(e,persons){
+function trainingRow(e,context='',pid=''){
+ const persons=e.people.map(id=>by('clients',id)?.name).filter(Boolean).join(', ')
+ const selecting=context==='select'
  const project=place(e.pid),address=project?.address||e.address
  const title=project?.name||persons||address||'Індивідуальне заняття'
  const plan=e.workout?.trim(),sport=eventSports[e.sport]
@@ -92,16 +90,19 @@ function trainingRow(e,persons){
  const clipboard=icon('M9 5H5v16h14V5h-4M9 3h6v4H9ZM9 12h6M9 16h4','План')
  return `<div class="trainingRow" data-sport="${e.sport}">
  <details class="trainingFold"><summary>
+ ${context?'<small class="trainingDate">'+esc(label(e.day))+'</small>':''}
  <span class="trainingTop"><b>${esc(e.time)}</b><span>${esc(sport)}</span></span>
  <span class="trainingTitle">${esc(title)}</span>
+ ${(context==='plans'||selecting)&&plan?'<small class="trainingCaption">'+esc(plan.split('\n')[0])+'</small>':''}
  ${e.status?'<small class="'+(e.status===1?'done':'muted')+'">'+statuses[e.status]+'</small>':''}
  ${arrow}</summary>
  <div class="trainingBody">
  ${persons!==title?notes(persons):''}${address!==title?notes(address):''}${notes(project?.note)}${notes(e.note)}
- ${plan?'<details class="trainingPlan"><summary>'+clipboard+'План тренування'+arrow+'</summary>'+notes(plan)+'</details>':btn('Прив’язати заготовку',"pickWorkout('"+e.id+"')",'trainingLink')}
- <div class="trainingActions">${btn(e.status===1?'Скасувати відмітку':'✓ Проведено',"mark('"+e.id+"')",'trainingMark')}${route(address)}</div>
+ ${selecting&&!plan?'':plan?'<details class="trainingPlan"><summary>'+clipboard+'План тренування'+arrow+'</summary>'+notes(plan)+'</details>':btn('Прив’язати заготовку',"pickWorkout('"+e.id+"')",'trainingLink')}
+ ${selecting?'':`<div class="trainingActions">${btn(e.status===1?'Скасувати відмітку':'✓ Проведено',"mark('"+e.id+"')",'trainingMark')}${route(address)}</div>`}
+ ${context==='history'?btn('Відкрити в календарі',`day='${e.day}';go(0)`,'wide'):''}
  </div></details>
- <button type="button" class="trainingMore" aria-label="Дії заняття о ${esc(e.time)}" aria-haspopup="dialog" onclick="trainingOptions('${e.id}')">${icon('M4 12h.5m7.5 0h.5m7.5 0h.5','Дії')}</button></div>`
+ ${selecting?btn(pid?'Прив’язати до заняття':'Вибрати заготовку',pid?`linkPlan('${e.id}','${pid}')`:`pickWorkout('${e.id}')`,'primary trainingSelect'):`<button type="button" class="trainingMore" aria-label="Дії заняття о ${esc(e.time)}" aria-haspopup="dialog" onclick="trainingOptions('${e.id}')">${icon('M4 12h.5m7.5 0h.5m7.5 0h.5','Дії')}</button>`}</div>`
 }
 function trainingOptions(id){
  const e=by('events',id)

@@ -305,3 +305,11 @@ dialog.roundSetup{width:100%;max-width:none;height:100dvh;max-height:100dvh;back
 .trainingLink{width:100%;background:none;justify-content:flex-start;padding:0}
 .trainingActions>*{flex:1;padding-inline:6px}
 .trainingMark{background:var(--foam);color:var(--mint)}
+
+.trainingDate,.trainingCaption{display:block;font-weight:500;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.trainingDate{margin-bottom:6px}
+.trainingCaption{margin-top:4px;color:var(--blue)}
+.trainingSelect{width:calc(100% - 24px);margin:0 12px 12px}
+.trainingTop,.trainingActions{flex-wrap:wrap}
+.trainingTop span{white-space:nowrap}
+.trainingRow:has(.trainingSelect) .trainingFold[open]>summary>svg{display:block;transform:translateY(-50%) rotate(180deg)}

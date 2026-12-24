@@ -18,14 +18,12 @@ return '<div class="switch disciplines">'+disciplines.map((name,i)=>`<button typ
 function upcoming(){
 return data.events.filter(e=>e.status===0&&e.day>=today()&&eventSports[e.sport]===disciplines[discipline]).sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time))
 }
-function eventInfo(e){
-return '<strong>'+label(e.day)+' · '+esc(e.time)+'</strong>'+notes([place(e.pid)?.name||e.address,...e.people.map(id=>by('clients',id)?.name)].filter(Boolean).join(' · '))+notes(e.note)
-}
+
 function assignPlan(pid=''){
 let sessions=upcoming()
 let p=by('plans',pid)
 show(`<div class="row"><h2>Виберіть заняття</h2>${closeBtn()}</div><p>${disciplines[discipline]}${p?' · '+esc(p.title):''}</p>`+
-(sessions.map(e=>`<article>${eventInfo(e)}${e.workout?.trim()?notes("Є план · "+e.workout.split("\n")[0]):""}${btn(p?'Прив’язати до заняття':'Вибрати заготовку',p?`linkPlan('${e.id}','${pid}')`:`pickWorkout('${e.id}')`,'primary wide')}</article>`).join('')||
+(sessions.map(e=>trainingRow(e,'select',pid)).join('')||
 '<div class="blank">Немає запланованих занять. Перевірте графік або додайте заняття.</div>'+btn('Перейти до графіка','modal.close();go(2)','wide')))
 }
 function linkPlan(id,pid){
@@ -40,7 +38,7 @@ const items=data.plans.filter(p=>p.kind===discipline)
 if(!templates){
 const linked=upcoming().filter(e=>e.workout?.trim())
 return (!items.length?btn('Створити заготовку','planForm()','wide'):'')+
-(linked.map(e=>`<article>${eventInfo(e)}<h2>${esc(e.workout.split('\n')[0])}</h2><details><summary>План тренування</summary>${notes(e.workout)}</details><div class="actions">${btn('Плани заняття',`editWorkout('${e.id}')`)}</div></article>`).join('')||'<div class="blank">Немає планів на найближчі заняття.</div>')
+(linked.map(e=>trainingRow(e,'plans')).join('')||'<div class="blank">Немає планів на найближчі заняття.</div>')
 }
 return items.map(x=>`<article><h2>${esc(x.title)}</h2><details><summary>Вправи та нотатки</summary>${notes(x.steps)}${notes(x.note)}</details>
 ${btn('Прив’язати до заняття',`assignPlan('${x.id}')`,'primary wide')}<div class="actions">${btn('Редагувати',`planForm('${x.id}')`)}${btn('Видалити',`removeItem('plans','${x.id}')`,'danger')}</div></article>`).join('')+btn('＋ Нова заготовка','planForm()','wide')

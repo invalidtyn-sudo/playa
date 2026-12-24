@@ -23,6 +23,6 @@ return btn('<small>'+['Пн','Вт','Ср','Чт','Пт','Сб','Нд'][i]+'</sm
 let art=artwork()
 return `<div class="row datebar">${btn(fmt(day,{month:'long'}).replace(/^./,c=>c.toUpperCase())+' '+day.slice(0,4)+(expanded?' ⌃':' ⌄'),'expanded=!expanded;render()')}${btn('Сьогодні','selectDay(today())')}${btn('‹',expanded?'shift(-1)':'selectDay(add(day,-7))')}${btn('›',expanded?'shift(1)':'selectDay(add(day,7))')}</div>${expanded?calendar():'<div class="strip">'+strip+'</div>'}
 <section class="hero"><div class="aurora" aria-hidden="true"></div>${art}<strong>${day===today()?'Сьогодні':fmt(day,{weekday:'long'})}</strong><div>${fmt(day,{day:'numeric',month:'long'})}</div><footer><b>${done} / ${total}</b> проведено</footer></section>
-<div class="row line"><h2>Заняття</h2><small>${list.length}</small></div>${list.map(card).join('')||'<div class="blank"><strong>День без занять</strong><p>Додайте тренування на обрану дату</p>'+btn('＋ Запланувати',"edit('events')")+'</div>'}`
+<div class="row line"><h2>Заняття</h2><small>${list.length}</small></div>${list.map(e=>trainingRow(e)).join('')||'<div class="blank"><strong>День без занять</strong><p>Додайте тренування на обрану дату</p>'+btn('＋ Запланувати',"edit('events')")+'</div>'}`
 }
 
