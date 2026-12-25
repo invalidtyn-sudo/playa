@@ -382,3 +382,40 @@ nav.bxNav{background:var(--card);border:none;border-radius:24px;display:grid;gri
 .bxBuilder p{text-align:center;font-size:13px;margin-top:-6px}
 .bxBuilder+.bxAlt{margin:0}
 .bxBuilder+.bxAlt{margin-top:-6px;background:transparent;min-height:44px}.bxBuilder{gap:14px}
+
+#modal:has(>.lib){width:min(100%,540px);max-height:92dvh;height:92dvh;padding:0;background:var(--bg);margin:auto;overflow:auto}
+.lib{padding:0 16px calc(24px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.lib .libTop,.libHead,.libPills,.libFind,.libBack,.libFilter,.libDose,.lib a{display:flex;align-items:center;gap:8px}
+.lib .libTop,.libHead{justify-content:space-between}
+.lib .libTop{position:sticky;top:0;z-index:1;background:var(--bg);padding:12px 0}
+.lib .libTop h2{font-size:clamp(18px,5.7vw,24px)}
+.lib button,.lib a{color:var(--blue);background:none;min-height:44px}
+.lib .libIcon{width:44px;background:var(--card);border-radius:50%;color:var(--ink)}
+.lib .libBack,.libHead button{padding:0}
+.lib .libFind,.lib select,.libPills button{background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+.lib .libFind{padding-inline:14px;color:var(--sub)}
+.libFind input{margin:0;padding:0;min-width:0;background:transparent;border:none;flex:1;color:var(--ink)}
+.lib select{flex:1;min-width:0;font-size:14px;padding:0 10px;margin:10px 0}
+.libPills button{font-size:13px;padding:0 14px;gap:6px;border-radius:24px}
+.libPills button[aria-pressed=true]{color:white;background:linear-gradient(110deg,#214bc9,#086b91);border-color:transparent}
+.libHead,.lib small,.lib #libRows button span span{color:var(--sub);font-size:13px;font-weight:500}
+.libHead button:disabled{visibility:hidden}
+.lib #libRows button{background:var(--card);border-radius:20px;display:flex;gap:8px;width:100%;text-align:left;padding:16px;margin-bottom:10px;color:var(--ink)}
+.lib #libRows button>span{flex:1;min-width:0}
+.lib #libRows b,.libDose b{display:block;margin:5px 0;font-size:16px;line-height:1.32;color:var(--ink)}
+.lib small{color:var(--blue);font-weight:650}
+.lib svg{flex:none}
+.lib #libRows svg,.libPills svg{width:17px}
+.lib #libRows svg:first-of-type:not(:last-child){color:var(--mint)}
+.lib h3{font:750 23px/1.22 Inter,sans-serif;letter-spacing:-.6px;margin:8px 0}
+.lib p,.lib li{font-size:15px;line-height:1.55;margin:8px 0;color:var(--sub)}
+.libDose{padding:16px;background:linear-gradient(115deg,#173991,#1457ae 65%,#096b89);border-radius:20px;margin:16px 0;color:#e3edff;font-size:13px}
+.libDose div{flex:1}
+.libDose b{color:white;margin-bottom:0}
+.lib article,.lib details{padding:16px;background:var(--card);border-radius:18px;margin-top:12px}
+.lib details{padding-block:4px}
+.lib ol{padding-left:22px;margin:0}
+.lib li{padding-left:4px;color:var(--ink)}
+.lib li::marker{color:var(--blue);font-weight:700}
+.lib a{font-weight:650;text-decoration:none}
+@media(max-width:560px){#modal:has(>.lib){height:100dvh;max-height:100dvh;border-radius:0}.lib .libTop{padding-top:calc(10px + env(safe-area-inset-top))}}
