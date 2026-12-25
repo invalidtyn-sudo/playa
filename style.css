@@ -419,3 +419,12 @@ nav.bxNav{background:var(--card);border:none;border-radius:24px;display:grid;gri
 .lib li::marker{color:var(--blue);font-weight:700}
 .lib a{font-weight:650;text-decoration:none}
 @media(max-width:560px){#modal:has(>.lib){height:100dvh;max-height:100dvh;border-radius:0}.lib .libTop{padding-top:calc(10px + env(safe-area-inset-top))}}
+
+#libDetail .stepGuide{margin:12px 0 16px;padding:0 12px;border:1px solid #809cce66;border-radius:16px}
+#libDetail .stepGuide summary{min-height:44px;line-height:44px;font-weight:700;cursor:pointer}
+#libDetail .stepGuide svg{width:100%;max-width:330px;display:block;margin:auto;font:700 13px Inter,sans-serif}
+.stepGuide [data-foot] text{text-anchor:middle;fill:#0c1425}
+#libDetail .stepGuide button{flex:1;min-height:44px;margin-bottom:12px}
+.stepGuide button:disabled{opacity:.45}
+@media(prefers-reduced-motion:no-preference){.stepGuide [data-foot],.stepGuide [data-hand]{transition:transform .65s ease-in-out}}
+#libDetail .stepGuide svg{margin-bottom:12px}#libDetail .stepGuide+ol[hidden]{display:none}#libDetail .stepGuide{scroll-margin-top:72px}
