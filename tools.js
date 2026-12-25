@@ -429,7 +429,15 @@ function mountCoachTools(nav){
   if(!running)stopRing()
   if(ringFrame===null)drawRing()
   const setup=p.querySelector('.rtSetup')
-  setup.disabled=running||!!timer.elapsed
+  setup.disabled=sessionId!==null||running||!!timer.elapsed
+  if(guided){
+   const index=Number(status.match(/\d+/)?.[0]||1)-1
+   const item=done?'Готово|Тренування збережено в історії.':status==='Підготовка'?warm:status==='Заминка'?cool:guided.rounds[index+Number(rest)]
+   const [title,hint]=item.split('|')
+   put(setup.querySelector('strong'),(rest?'Далі · ':'')+title)
+   put(setup.querySelector('small'),hint)
+   return
+  }
   put(setup.querySelector('strong'),timerName)
   put(setup.querySelector('small'),settings[0]+' × '+fmtTime(settings[1])+' · Відпочинок '+fmtTime(settings[2]))
  }
@@ -446,10 +454,31 @@ function mountCoachTools(nav){
   syncScreen();tick()
  }
  pause.onclick=toggleRound
+ let previousRound=null
+ let sessionId=null,guided=null
+ document.addEventListener('boxingTimer',event=>{
+  if(timer.start!==null||timer.elapsed){
+   if(sessionId!==event.detail.id){alert('Спочатку заверши або зупини поточний таймер.');return}
+  }
+  if(timer.start===null&&!timer.elapsed){
+   if(!previousRound)previousRound={settings,timerName,phase}
+   guided=event.detail.rounds?event.detail:null;settings=guided?[guided.rounds.length,120,60,300,180]:[3,120,60,5,0]
+   sessionId=event.detail.id;timerName=event.detail.title
+   phase=''
+  }
+  openRound()
+ })
  function openRound(){
   mini.hidden=true
   show('<div class="roundScreen"><div class="rtHeader"><button class="rtMin" aria-label="Згорнути таймер">'+icon('M6 9l6 6 6-6','Згорнути')+'</button><h2>Таймер раундів</h2><button class="rtClose" aria-label="Закрити таймер">'+icon('M6 6l12 12M18 6L6 18','Закрити')+'</button></div><div class="rtDial"><small></small><output aria-live="off"></output></div><button class="rtSetup"><span><strong></strong><small></small></span>'+icon('M9 5l7 7-7 7','Налаштувати')+'</button><div class="rtControls"><button class="resetClock">Скинути</button><button class="primary">Старт</button></div></div>')
   const p=timerPanel=modal.querySelector('.roundScreen')
+  if(guided){
+   const box=p.querySelector('.rtSetup')
+   box.style.cssText='opacity:1;white-space:normal;line-height:1.4'
+   box.querySelector('svg')?.remove()
+   box.querySelector('strong').style.whiteSpace='normal'
+   box.querySelector('small').style.cssText='white-space:normal;display:block;font-size:14px'
+  }
   dial=p.querySelector('.rtDial')
   p.querySelector('.rtSetup').onclick=()=>setupRounds()
   function minimize(){
@@ -469,6 +498,10 @@ function mountCoachTools(nav){
   p.querySelector('.rtClose').onclick=()=>{
    if((timer.start!==null||timer.elapsed)&&!confirm('Зупинити й закрити таймер?'))return
    reset();timerPanel=null;modal.close()
+   if(previousRound){
+    ;({settings,timerName,phase}=previousRound)
+    previousRound=null;sessionId=null;guided=null
+   }
   }
   p.querySelector('.resetClock').onclick=reset
   p.querySelector('.primary').onclick=toggleRound
@@ -479,7 +512,7 @@ function mountCoachTools(nav){
   if(timer.start!==null){
    cue(label,left)
    phase=label
-   if(!left){timer.start=null;timer.elapsed=0;syncScreen();clearInterval(loop);releaseJob=setTimeout(releaseAudio,3100)}
+   if(!left){if(sessionId!==null)boxerFinished(sessionId,guided);timer.start=null;timer.elapsed=0;syncScreen();clearInterval(loop);releaseJob=setTimeout(releaseAudio,3100)}
   }
   trigger.classList.toggle('timing',timer.start!==null)
   paintRound(label,left)

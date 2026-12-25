@@ -313,3 +313,72 @@ dialog.roundSetup{width:100%;max-width:none;height:100dvh;max-height:100dvh;back
 .trainingTop,.trainingActions{flex-wrap:wrap}
 .trainingTop span{white-space:nowrap}
 .trainingRow:has(.trainingSelect) .trainingFold[open]>summary>svg{display:block;transform:translateY(-50%) rotate(180deg)}
+
+.athleteMode #nav{display:none}
+.coachReturn{font-size:13px;padding:8px 14px}
+.athleteMode main{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+.boxingHero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;isolation:isolate;border-radius:24px;background:linear-gradient(115deg,#183794,#1854ba 60%,#097a88);padding:26px 20px;color:white;margin:20px 0}
+.boxingHero h2{font-size:clamp(18px,5vw,26px);margin:8px 0}
+.boxingHero small{color:#c4ffed;font-size:12px}
+.boxingHero span{font-weight:600;font-size:14px}
+.boxingHero .toon{position:absolute;width:36%;right:0;bottom:-5%;z-index:-1}
+.boxingIntro{color:var(--sub);font-size:13px;margin:16px 2px}
+.boxingRounds{background:var(--card);padding:0 16px;border-radius:20px}
+.boxingRounds details+details{border-top:1px solid var(--line)}
+.boxingRounds summary{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:66px;font-size:14px;cursor:pointer}
+.boxingRounds summary::-webkit-details-marker{display:none}
+.boxingRounds b{color:var(--blue);font:16px 'Russo One',sans-serif}
+.boxingRounds span{margin-left:auto;color:var(--sub);font-size:13px}
+.boxingRounds svg{width:16px;flex:none}
+.boxingRounds details[open] svg{transform:rotate(180deg)}
+.boxingRounds p{font-size:14px;color:var(--sub);padding:0 8px 16px 30px;margin:0}
+
+
+.athleteMode main{padding-bottom:calc(122px + env(safe-area-inset-bottom))}
+.athleteMode:has(#roundMini:not([hidden])) main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+.athleteMode{--bx:var(--blue);--bxMuted:var(--sub);--bxCard:var(--card);--bxTrack:var(--line)}
+.bxPage{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+.bxPage p,.bxPage small,.bxInfo span{color:var(--bxMuted);font-size:14px;line-height:1.5;margin:0}
+.bxPage>small,.bxToday small{font-size:12px;font-weight:700;letter-spacing:1px}
+.bxCard{background:var(--bxCard);padding:16px;border-radius:24px;box-shadow:var(--shadow)}
+.bxInfo{margin:18px 0;gap:12px}
+.bxInfo:first-child{margin-top:0}
+.bxInfo>div,.bxList button span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bxInfo span,.bxList small{display:block;font-size:13px}
+.bxCard em{background:color-mix(in srgb,var(--tone) 20%,transparent);color:color-mix(in srgb,var(--tone) 65%,var(--ink));display:grid;place-items:center;width:42px;height:42px;border-radius:13px;flex:none}
+
+.bxStart,.bxAlt{width:100%;min-height:48px;border-radius:16px;font-size:14px;font-weight:700}
+.bxAlt{background:var(--soft);color:var(--blue);margin-top:8px}
+.bxToday{padding:16px;overflow:hidden}
+.bxToday .boxingHero{margin:-16px -16px 16px;border-radius:0;padding:22px 16px;min-height:126px}
+.bxToday .boxingHero>div{width:68%}
+.bxToday .boxingHero .toon{width:min(34%,145px);right:1%;bottom:-4%}
+.bxToday .boxingHero small{color:#96ffe6}
+.bxList{padding-block:4px}
+.bxList button{width:100%;min-height:60px;text-align:left;padding:12px 0;border-radius:0;background:none;color:var(--ink);gap:10px}
+.bxList button+button{border-top:1px solid var(--bxTrack)}
+.bxList button>svg{flex:none;width:18px;color:var(--bxMuted)}
+.bxList button>.toon{width:58px;height:58px;border-radius:50%;background:var(--bxTrack)}
+.bxList button>small{max-width:44%;text-align:right}
+.bxToday em{--tone:#18c7bc!important}
+nav.bxNav{background:var(--card);border:none;border-radius:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bxNav button{font-size:clamp(10px,2.9vw,13px);min-width:0;min-height:66px;border-radius:18px;gap:6px}
+.bxNav button[aria-current]{background:linear-gradient(115deg,#18c8c21f,#3654db20),var(--soft);color:var(--blue);font-weight:750}
+.bxNav svg{height:25px;width:25px}
+@media(max-width:380px){nav.bxNav{width:calc(100% - 16px)}}
+
+.bxBuilder{display:grid;gap:16px;margin:0}
+.bxBuilder .boxingHero{padding:16px 20px;margin:0;min-height:112px}
+.bxBuilder .boxingHero small{color:#a6ffe5;font-size:11px}
+.bxBuilder .boxingHero h2{margin:6px 0 0;font-size:clamp(19px,5.6vw,26px)}
+.bxBuilder .boxingHero .toon{width:min(32%,124px);right:2%}
+.bxBuilder fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bxBuilder legend{padding:0;margin-bottom:8px;font-size:15px;font-weight:700}
+.bxBuilder label{display:block;position:relative;margin:0;padding:0}
+.bxBuilder input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.bxBuilder label span{display:grid;place-items:center;min-height:46px;text-align:center;background:var(--card);color:var(--sub);border:1px solid var(--line);border-radius:16px;padding:6px;font-size:clamp(12px,3.4vw,14px);font-weight:650}
+.bxBuilder input:checked+span{background:linear-gradient(115deg,#18c8c21f,#3654db20),var(--soft);border-color:var(--blue);color:var(--blue)}
+.bxBuilder input:focus-visible+span{outline:2px solid var(--mint);outline-offset:2px}
+.bxBuilder p{text-align:center;font-size:13px;margin-top:-6px}
+.bxBuilder+.bxAlt{margin:0}
+.bxBuilder+.bxAlt{margin-top:-6px;background:transparent;min-height:44px}.bxBuilder{gap:14px}
