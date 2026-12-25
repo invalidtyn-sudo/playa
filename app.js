@@ -82,11 +82,13 @@ function boxingHome(){
  const badge=i=>'<em style="--tone:'+boxingSessions[i][3]+'">'+icon(boxingSessions[i][4],boxingSessions[i][1])+'</em>'
  const arrow=icon('M9 5l7 7-7 7','Переглянути')
  let content=''
- if(boxerTab===0)content=boxerHomeForm()
- if(boxerTab===1)content=btn('Скласти тренування','genSetup()','primary bxStart')+btn('Бібліотека вправ','openDrills()','bxAlt')+'<p>Бокс · Без інвентарю</p><section class="bxCard bxList">'+boxingSessions.map((w,i)=>btn(badge(i)+'<span><strong>'+w[0]+'</strong><small>3 раунди · 8 хв</small></span>'+arrow,'boxerOpen('+i+')')).join('')+'</section>'
+ if(boxerTab<2&&fitnessMode)content=boxerTab?fitnessLibrary():fitnessForm()
+ else if(boxerTab===0)content=boxerHomeForm()
+ else if(boxerTab===1)content=btn('Скласти тренування','genSetup()','primary bxStart')+btn('Бібліотека вправ','openDrills()','bxAlt')+'<p>Бокс · Без інвентарю</p><section class="bxCard bxList">'+boxingSessions.map((w,i)=>btn(badge(i)+'<span><strong>'+w[0]+'</strong><small>3 раунди · 8 хв</small></span>'+arrow,'boxerOpen('+i+')')).join('')+'</section>'
  if(boxerTab===2)content=`<section class="bxCard bxList">${btn(portrait(1)+'<span><strong>'+esc(boxer.name||'Спортсмен')+'</strong></span>'+icon('M4 16L17 3l4 4L8 20l-5 1Z M14 6l4 4','Редагувати'),'editBoxer()')}</section>
  <small>ТВОЇ НАЛАШТУВАННЯ</small><section class="bxCard bxList">${[['Напрям',focus?boxingSessions[focus][1]:'Усі напрями'],['Стійка',esc(boxer.stance)],['Зріст, вага, розмах рук',boxer.height||boxer.weight||boxer.reach?'Змінити':'Додати']].map(([t,v])=>btn('<span>'+t+'</span><small>'+v+'</small>'+arrow,'editBoxer()')).join('')}</section>
- <section class="bxCard"><details><summary>Історія тренувань · ${count}</summary>${log.slice().reverse().map(x=>'<p>'+label(x.day)+' · '+(x.rounds?esc(genGoals[x.goal]):boxingSessions[x.id][0])+'</p>').join('')||'<p>Завершені тренування з’являться тут.</p>'}</details></section><p>Профіль та історія зберігаються на цьому пристрої.</p>`
+ <section class="bxCard"><details><summary>Історія тренувань · ${count}</summary>${log.slice().reverse().map(x=>'<p>'+label(x.day)+' · '+(x.fitness?'Фітнес · '+esc(fitGoals[x.goal][0])+' · '+x.minutes+' хв':x.rounds?esc(genGoals[x.goal]):boxingSessions[x.id][0])+'</p>').join('')||'<p>Завершені тренування з’являться тут.</p>'}</details></section><p>Профіль та історія зберігаються на цьому пристрої.</p>`
+ if(boxerTab<2)content=sportChoice()+content
  app.innerHTML='<header>'+logo+btn('До тренера','switchRole(false)','coachReturn')+'</header><div class="bxPage">'+(boxerTab?'<h1>'+boxerTabs[boxerTab]+'</h1>':'')+content+'</div><nav class="bxNav" aria-label="Спортсмен">'+boxerTabs.map((t,i)=>'<button '+(i===boxerTab?'aria-current="page"':'')+' onclick="boxerGo('+i+')">'+icon(boxerPaths[i],t)+t+'</button>').join('')+'</nav>'
 }
 function editBoxer(){
@@ -102,7 +104,7 @@ function boxerOpen(id){
 }
 function boxerStart(id){document.dispatchEvent(new CustomEvent('boxingTimer',{detail:{id,title:boxingSessions[id][0]}}))}
 function boxerFinished(id,plan){
- boxer.log.push(plan?{goal:plan.goal,rounds:plan.rounds,day:today()}:{id,day:today()});storeBoxer()
+ boxer.log.push(plan?.fitness?{fitness:true,goal:plan.goal,minutes:plan.minutes,variant:plan.variant,day:today()}:plan?{goal:plan.goal,rounds:plan.rounds,day:today()}:{id,day:today()});storeBoxer()
  if(athleteMode)boxingHome()
 }
 
@@ -207,7 +209,7 @@ function genSetup(){
 }
 function genPreview(){
  const {goal,exp,time}=boxer.generator,n=time?6:4
- const last=draftPlan?.rounds||boxer.log.at(-1)?.rounds||[]
+ const last=draftPlan?.rounds||boxer.log.slice().reverse().find(x=>!x.fitness)?.rounds||[]
  const rounds=buildPlan(goal,exp,n,last)
  draftPlan={id:'generated'+(++genSerial),goal,title:genGoals[goal],rounds}
  const row=(x,label)=>{const [name,tip]=x.split('|');return '<details><summary>'+label+' · '+name+'</summary><p>'+tip+'</p></details>'}
@@ -232,4 +234,121 @@ function submitBoxerPlan(f){
  storeBoxer()
  if(athleteMode&&boxerTab===0)boxingHome()
  genPreview()
+}
+
+
+// Bodyweight sessions. Each row contains two entry-level and two advanced choices.
+const fitMoves={
+ walk:[
+ 'Хода на місці|Крокуй м’яко, рухай протилежною рукою в такт коліну. Дихай рівно.',
+ 'Кроки з торканням п’ятою|Почергово став п’яту перед собою й повертай стопу під таз. Додай рух рук.',
+ 'Швидка хода з коліном|Бадьоро піднімай коліна до зручної висоти. Тримай корпус вертикально, без підскоків.',
+ 'Коліно до долоні|По черзі піднімай коліно до протилежної долоні. Поверни стопу на підлогу перед зміною ноги.'],
+ side:[
+ 'Приставні кроки|Крок праворуч, пристав ліву стопу. Повтори вліво. Тримай коліна м’якими.',
+ 'Крок убік з руками|Крокуй убік і розводь руки до рівня плечей. Зводь руки, коли приставляєш ногу. Змінюй бік.',
+ 'Ковзаняр без стрибка|Широко ступи вбік, трохи зігни опорну ногу. Торкнися підлоги носком іншої ноги позаду. Зміни бік.',
+ 'Два кроки й підйом коліна|Два швидкі приставні кроки вправо, підніми ліве коліно. Повернись так само вліво.'],
+ legs:[
+ 'Неглибокі присідання|Стопи на ширині плечей. Відведи таз назад і трохи вниз. Підведись, спираючись на всю стопу.',
+ 'Присідання з паузою|Злегка присядь, затримайся на один рахунок і плавно встань. Коліна рухаються в напрямку носків.',
+ 'Повільні присідання|Опускайся три рахунки, затримайся на один і встань. П’яти залишай на підлозі.',
+ 'Випади назад|Відступи однією ногою назад, зігни обидва коліна. Відштовхнися передньою стопою й повернися. Чергуй ноги.'],
+ push:[
+ 'Віджимання від стіни|Долоні на стіні на рівні грудей. Відступи на крок. Наблизь груди до стіни й відтиснись, тримай тіло прямим.',
+ 'Повільне віджимання від стіни|Долоні трохи ширше плечей. За три рахунки наблизь груди до стіни, потім плавно відштовхнись.',
+ 'Віджимання|Долоні трохи ширше плечей. Опускай груди й таз одночасно, лікті спрямовуй навскіс назад. За потреби опусти коліна.',
+ 'Віджимання з паузою|Тримай плечі й таз на одній лінії з п’ятами. Зігни лікті, завмри на мить і відтиснись. Можна з колін.'],
+ hips:[
+ 'Сідничний місток|Ляж на спину, зігни коліна. Натисни стопами в підлогу й підніми таз до лінії плечі — коліна. Повільно опусти.',
+ 'Місток з утриманням|Лежачи на спині зі зігнутими ногами, підніми таз. Утримуй дві секунди без прогину в попереку. Опусти.',
+ 'Місток із маршем|Зі спини підніми таз, коліна зігнуті. По черзі трохи відривай стопи від підлоги. Тримай таз рівно.',
+ 'Місток у повільному темпі|Зі спини підніми таз, спираючись на стопи й плечі. За три секунди плавно опусти таз. Повтори.'],
+ core:[
+ 'Ковзання п’ятою|Ляж на спину, зігни ноги. Повільно відсувай одну п’яту по підлозі й повертай назад. Чергуй ноги, таз нерухомий.',
+ 'Марш лежачи|На спині зі зігнутими колінами по черзі піднімай одну стопу на кілька сантиметрів. Зберігай положення попереку.',
+ 'Протилежна рука й нога|Лежачи на спині, підніми руки й зігнуті ноги. Витягни праву руку за голову, ліву ногу вперед. Повернись і зміни бік.',
+ 'Торкання п’ятою|Ляж на спину, підніми зігнуті ноги, гомілки паралельно підлозі. По черзі торкайся п’ятою підлоги без прогину в попереку.'],
+ back:[
+ 'Рука вперед навкарачки|Долоні під плечима, коліна під тазом. По черзі витягуй руку вперед. Стеж, щоб плечі не розверталися.',
+ 'Ковзання ногою навкарачки|Долоні під плечима. Ковзай носком назад до випрямлення ноги, потім поверни коліно під таз. Чергуй ноги.',
+ 'Баланс навкарачки|Витягни праву руку вперед і ліву ногу назад. Затримайся на два рахунки, зберігаючи рівний таз. Зміни бік.',
+ 'Баланс із підтягуванням|Навкарачки витягни протилежні руку й ногу. Підведи лікоть до коліна під корпусом, випрямись і зміни бік.'],
+ rise:[
+ 'Підйоми на носки|Стопи паралельно. Підніми п’яти й плавно опусти їх. Для рівноваги можна торкатися стіни.',
+ 'Перенесення ваги|Стопи ширше таза. По черзі м’яко згинай одне коліно й перенось вагу в його бік. Обидві стопи на підлозі.',
+ 'Присідання з підйомом на носки|Присядь, повністю встань і підніми п’яти. Опусти їх перед наступним присіданням.',
+ 'Бічні випади|Широко ступи вбік, відведи таз назад і зігни опорну ногу. Відштовхнися всією стопою, повернись у центр. Зміни бік.']
+}
+const fitGoals=[
+ ['Схуднення','Кроки й силові вправи чергуються. Обери темп, у якому можеш говорити.','walk legs side rise walk side'],
+ ['Сила','Рухайся повільно. Зупини підхід, щойно втрачаєш контроль над рухом.','legs push rise back hips core'],
+ ['Загальна форма','Поєднай рух на ногах, вправи для рук і стабілізацію корпусу.','walk legs push side back hips'],
+ ['Витривалість','Підтримуй рівний ритм від першого до останнього інтервалу.','side walk rise side legs walk']
+]
+const fitLevels=['Початківець','Досвідчений']
+let fitnessMode=false,fitnessPlan
+function chooseSport(value){
+ fitnessMode=value
+ boxingHome()
+ app.querySelector('.sportChoice [aria-pressed="true"]').focus({preventScroll:true})
+}
+function sportChoice(){
+ return '<div style="margin:0" class="switch scheduleTabs sportChoice '+(fitnessMode?'journalOn':'')+'" role="group" aria-label="Вид тренування">'+['Бокс','Фітнес'].map((name,i)=>'<button aria-pressed="'+(fitnessMode===!!i)+'" class="'+(fitnessMode===!!i?'chosen':'')+'" onclick="chooseSport('+!!i+')">'+name+'</button>').join('')+'</div>'
+}
+function fitnessForm(){
+ const pref=boxer.fitness||{goal:2,exp:0,time:0}
+ const group=(key,title,choices)=>'<fieldset><legend>'+title+'</legend>'+choices.map((v,i)=>'<label><input type="radio" required name="'+key+'" value="'+i+'" '+(pref[key]===i?'checked':'')+'><span>'+v+'</span></label>').join('')+'</fieldset>'
+ return '<form class="bxBuilder" onchange="saveFitness(this.elements)" onsubmit="event.preventDefault();prepareFitness(this.elements)">'+
+ '<div class="boxingHero"><div><small>ФІТНЕС · ВЛАСНА ВАГА</small><h2>Тренування<br>без інвентарю</h2></div><svg aria-hidden="true" viewBox="0 0 100 100" width="30%" fill="none" stroke-width="9" stroke-linecap="round" transform="rotate(-90)"><circle cx="50" cy="50" r="42" stroke="#79f1da" stroke-dasharray="205 270"/><circle cx="50" cy="50" r="29" stroke="#9fbaff" stroke-dasharray="126 185"/><circle cx="50" cy="50" r="16" stroke="white" stroke-dasharray="58 105"/></svg></div>'+
+ group('goal','Твоя ціль',fitGoals.map(x=>x[0]))+group('exp','Твій досвід',fitLevels)+group('time','Тривалість',['15 хв · 1 коло','21 хв · 2 кола'])+
+ '<button class="primary bxStart">Показати план</button><p>6 вправ у колі · Без стрибків<br>Розминка й заминка входять у час.</p></form>'
+}
+function buildFitness({goal,exp,time},variant){
+ const [name,description,sequence]=fitGoals[goal]
+ const work=exp&&goal!==1?40:30,rest=60-work
+ const used={}
+ const circuit=sequence.split(' ').map(key=>{
+  used[key]=(used[key]||0)+1
+  return fitMoves[key][2*exp+(used[key]-1+variant)%2]
+ })
+ const rounds=time?circuit.concat(circuit):circuit
+ return {fitness:true,goal,title:'Фітнес · '+name,description,variant,rounds,minutes:time?21:15,
+ settings:[rounds.length,work,rest,360,180+rest],
+ warm:'Розминка|2 хв ходи на місці, 2 хв кроків убік з рухами плечей, 2 хв легких підйомів колін і неглибоких присідань.',
+ cool:'Заминка|Поступово перейди до повільної ходи. Опусти плечі, розслаб руки й віднови спокійне дихання.'}
+}
+function saveFitness(f){
+ boxer.fitness={goal:+f.goal.value,exp:+f.exp.value,time:+f.time.value}
+ storeBoxer()
+}
+function prepareFitness(f){
+ saveFitness(f)
+ fitnessPreview((boxer.log.slice().reverse().find(x=>x.fitness&&x.goal===boxer.fitness.goal)?.variant+1||0)%2)
+}
+function fitnessPreview(variant){
+ const p=fitnessPlan=buildFitness(boxer.fitness,variant)
+ p.id='fitness'+(++genSerial)
+ const [,work,rest,,finish]=p.settings
+ const row=(label,item)=>{
+  const [title,hint]=item.split('|')
+  return '<details><summary>'+label+' · '+title+'</summary><p>'+hint+'</p></details>'
+ }
+ show('<div class="row"><h2>'+fitGoals[p.goal][0]+'</h2>'+closeBtn()+'</div><p>'+p.minutes+' хв · '+fitLevels[boxer.fitness.exp]+' · '+(p.rounds.length===6?'1 коло':'2 однакові кола')+'</p><p>'+p.description+'</p>'+
+ (p.rounds.some(x=>x.includes('стіни'))?'<p>Для віджимань потрібна вільна стіна.</p>':'')+
+ '<div class="bxList">'+row('6 хв',p.warm)+'<p>Кожна вправа — '+work+' с. Між вправами — '+rest+' с відпочинку.</p>'+
+ p.rounds.slice(0,6).map((x,i)=>row(i+1,x)).join('')+row('3 хв '+(finish-180)+' с',p.cool)+'</div>'+
+ '<p>Якщо відчуваєш біль або запаморочення, зупинись.</p>'+
+ btn('Відкрити таймер','startFitness()','primary bxStart')+btn('Інший варіант','fitnessPreview('+(1-variant)+')','bxAlt')+btn('Змінити параметри','modal.close()','bxAlt'))
+}
+function startFitness(){
+ document.dispatchEvent(new CustomEvent('boxingTimer',{detail:fitnessPlan}))
+}
+function fitnessLibrary(){
+ const categories=['Хода','Рух убік','Ноги','Віджимання','Сідниці','Корпус','Баланс','Опора й ноги']
+ return btn('Скласти тренування','boxerGo(0)','primary bxStart')+
+ '<p>32 вправи · Власна вага</p>'+Object.values(fitMoves).map((set,k)=>'<section class="bxCard"><strong>'+categories[k]+'</strong>'+set.map((item,i)=>{
+ const [title,hint]=item.split('|')
+ return (i%2===0?'<p>'+fitLevels[i/2]+'</p>':'')+'<details><summary>'+title+'</summary><p>'+hint+'</p></details>'
+ }).join('')+'</section>').join('')
 }

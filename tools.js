@@ -422,7 +422,7 @@ function mountCoachTools(nav){
   }
   if(!timerPanel||!modal.open)return
   const p=timerPanel
-  put(p.querySelector('small'),status)
+  put(p.querySelector('small'),guided?.fitness?status.replace('Раунд','Вправа'):status)
   put(p.querySelector('output'),time)
   put(p.querySelector('.primary'),action)
   p.classList.toggle('resting',rest)
@@ -432,7 +432,7 @@ function mountCoachTools(nav){
   setup.disabled=sessionId!==null||running||!!timer.elapsed
   if(guided){
    const index=Number(status.match(/\d+/)?.[0]||1)-1
-   const item=done?'Готово|Тренування збережено в історії.':status==='Підготовка'?warm:status==='Заминка'?cool:guided.rounds[index+Number(rest)]
+   const item=done?'Готово|Тренування збережено в історії.':status==='Підготовка'?guided.warm||warm:status==='Заминка'?guided.cool||cool:guided.rounds[index+Number(rest)]
    const [title,hint]=item.split('|')
    put(setup.querySelector('strong'),(rest?'Далі · ':'')+title)
    put(setup.querySelector('small'),hint)
@@ -462,7 +462,7 @@ function mountCoachTools(nav){
   }
   if(timer.start===null&&!timer.elapsed){
    if(!previousRound)previousRound={settings,timerName,phase}
-   guided=event.detail.rounds?event.detail:null;settings=guided?[guided.rounds.length,120,60,300,180]:[3,120,60,5,0]
+   guided=event.detail.rounds?event.detail:null;settings=guided?.settings||(guided?[guided.rounds.length,120,60,300,180]:[3,120,60,5,0])
    sessionId=event.detail.id;timerName=event.detail.title
    phase=''
   }
@@ -473,6 +473,7 @@ function mountCoachTools(nav){
   show('<div class="roundScreen"><div class="rtHeader"><button class="rtMin" aria-label="Згорнути таймер">'+icon('M6 9l6 6 6-6','Згорнути')+'</button><h2>Таймер раундів</h2><button class="rtClose" aria-label="Закрити таймер">'+icon('M6 6l12 12M18 6L6 18','Закрити')+'</button></div><div class="rtDial"><small></small><output aria-live="off"></output></div><button class="rtSetup"><span><strong></strong><small></small></span>'+icon('M9 5l7 7-7 7','Налаштувати')+'</button><div class="rtControls"><button class="resetClock">Скинути</button><button class="primary">Старт</button></div></div>')
   const p=timerPanel=modal.querySelector('.roundScreen')
   if(guided){
+   if(guided.fitness)p.querySelector('h2').textContent='Фітнес'
    const box=p.querySelector('.rtSetup')
    box.style.cssText='opacity:1;white-space:normal;line-height:1.4'
    box.querySelector('svg')?.remove()
