@@ -209,9 +209,7 @@ const athlete=(()=>{
   const arrows=ids.length>1?'<div class="ovArrows">'+[-1,1].map(n=>'<button type="button" aria-label="'+(n<0?'Попереднє тренування':'Наступне тренування')+'" onclick="athlete.slide('+n+')">'+icon(n<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6','')+'</button>').join('')+'</div>':''
   return '<div class="ovHead"><h2>Для тебе</h2>'+arrows+'<p>'+goals[p.goal]+' · '+p.days.length+' дн. на тиждень</p></div>'+
    (slides?'<div class="ovTrack" onscroll="athlete.dots(this)">'+slides+'</div><div class="ovDots">'+ids.map((_,i)=>'<i></i>').join('')+'</div>':none)+
-   '<h2>Інвентар</h2><div class="ovGear">'+gear.map(([k,t,g])=>b('<span>'+icon(gearPaths[g],t)+'</span>'+t,"browse('"+k+"')")).join('')+'</div>'+
-   b(row('Бібліотека вправ','Показати все ›'),'browse()','ptLink')+
-   gear.map(([k,t])=>'<section class="ovSet">'+b(row(t,'Усі ›'),"browse('"+k+"')",'ptLink')+catalog().filter(x=>withGear(x,k)).slice(0,3).map(x=>b(esc(x.name)+'<small>'+level(x)+'</small>','card('+db.indexOf(x)+')','ptLink')).join('')+'</section>').join('')
+   '<h2>Інвентар</h2><div class="ovGear">'+gear.map(([k,t,g])=>b('<span>'+icon(gearPaths[g],t)+'</span>'+t,"browse('"+k+"')")).join('')+'</div>'
  }
  function browse(k){
   filter={free:k===''};browseGear=k||'';screen='catalog';renderPage();scrollTo(0,0)
