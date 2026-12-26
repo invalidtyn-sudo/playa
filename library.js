@@ -92,7 +92,7 @@ function openDrills({mode='boxing'}={}){
   browse.hidden=true;detail.hidden=false
   detail.innerHTML='<div class="libTop"><button class="libBack">'+svg(back,'Назад')+'Вправи</button>'+close+'</div>'+
    '<small>'+esc(names[a.primary_category])+' · '+esc(level(a))+'</small><h3 lang="'+(a.uk?'uk':'ru')+'">'+esc(a.title_ru)+'</h3>'+para(a.goal_ru)+
-   '<div class="libDose"><div>Навантаження<b>'+esc(dose(a))+'</b></div><div>Відпочинок<b>'+(d?(d.sets>1?d.rest_between_sets_seconds+' с':'—'):'1 хв')+'</b></div></div>'+
+   '<div class="libDose"><div>Стартовий приклад<b>'+esc(dose(a))+'</b></div><div>Відпочинок<b>'+(d?(d.sets>1?d.rest_between_sets_seconds+' с':'—'):'1 хв')+'</b></div></div>'+
    '<p>'+esc(a.requires_coach&&a.training_mode==='solo'?'Тільки з тренером':formats[a.training_mode]+(a.requires_coach&&!formats[a.training_mode].includes('тренер')?' · Тільки з тренером':''))+'<br>'+esc(equipment(a)||'Без інвентарю')+'</p>'+videos+
    ((a.requires_coach||a.contact_policy==='coach_controlled')?block('Перед початком',para(a.safety_ru)):'')+ (a.setup?block('Вихідне положення',drillMap(a)+para(a.setup)):'')+block('Як виконувати','<ol lang="'+(a.uk?'uk':'ru')+'">'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+para(a.repeat))+
    block('Самоперевірка',para(a.checkpoint)+para(a.quality_and_errors_ru))+(!a.requires_coach&&a.contact_policy!=='coach_controlled'?block('Безпека',para(a.safety_ru)):'')+

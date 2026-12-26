@@ -2,8 +2,8 @@
 const athlete=(()=>{
  const key='tatami.personal.1', levels=['foundation','beginner','intermediate','advanced'],grade=['База','Початковий','Середній','Високий']
  const sports=['Бокс','Власна вага','Калістеніка','Функціональний','Кардіо','Мобільність','Відновлення']
- const goals=['Загальна форма','Сила','Схуднення','Витривалість','Техніка','Відновлення']
- const programs=['Усе тіло','Верх тіла','Ноги','Прес','Сила','Витривалість','Координація','Техніка боксу','Робота ніг','Швидкість','Розминка','Заминка','Калістеніка','Мобільність','Відновлення','Груди','Спина','Плечі','Руки','Сідниці','Силова підготовка','Витривалість боксера','Захист','Комбінації','Координація боксу','Відновлення боксера']
+ const goals=['Загальна форма','Сила','Схуднення','Витривалість','Техніка','Відновлення','М’язова маса']
+ const programs=['Усе тіло','Верх тіла','Ноги','Прес','Сила','Витривалість','Координація','Техніка боксу','Робота ніг','Швидкість','Розминка','Заминка','Калістеніка','Мобільність','Відновлення','Груди','Спина','Плечі','Руки','Сідниці','Силова підготовка','Витривалість боксера','Захист','Комбінації','Координація боксу','Відновлення боксера','Біцепс','Трицепс','Литки','Задня поверхня стегна','Схуднення · кондиційне']
  const groups=['Хода','Кроки','Ноги','Жим','Сідниці','Прес','Баланс','Стопи']
  const muscles=['Стегна, литки','Стегна, сідниці','Стегна, сідниці','Груди, трицепс','Сідниці, задня поверхня стегна','М’язи живота','Спина, м’язи живота','Литки, стегна']
  const mistakes=['Не відхиляйся назад','Уникай різкого гальмування','Не зводь коліна всередину','Не прогинай поперек','Не закидай таз надто високо','Не відривай поперек від підлоги','Не розвертай таз убік','Не завалюй стопу назовні']
@@ -16,7 +16,7 @@ const athlete=(()=>{
  const db=[...boxingLibrary.exercises,...extra].map((x,index)=>({...x,index,key:x.id||'base-'+x.title_ru,group:cats[x.primary_category],name:x.title_ru,hint:x.instructions_ru||x.route[0]}))
  const fit=Object.values(fitMoves).map((set,j)=>set.map((v,i)=>{
   const [name,hint]=v.split('|'),lv=[0,1,2,3][i]
-  const x={key:'fit-'+j+'-'+i,name,hint,group:groups[j],j,i,level_group:levels[lv],eligible_levels:levels.slice(Math.max(1,lv)),equipment:j===3&&i<2?['safe_wall']:[],training_mode:'solo',contact_policy:'none',auto_plan_eligible:true}
+  const x={key:'fit-'+j+'-'+i,name,hint,load_profile:j===3&&i===3?'demanding':'ordinary',group:groups[j],j,i,level_group:levels[lv],eligible_levels:levels.slice(Math.max(1,lv)),equipment:j===3&&i<2?['safe_wall']:[],training_mode:'solo',contact_policy:'none',auto_plan_eligible:true}
   db.push(x);return x
  }))
  const calData=[
@@ -27,7 +27,7 @@ const athlete=(()=>{
  ['Вузькі віджимання','З упору на долонях на ширині плечей зігни руки, ведучи лікті вздовж тулуба. Відтиснись усім корпусом.',3,3,'reps'],
  ['Статичний присід біля стіни','Притули спину до стіни, стопи трохи попереду. Неглибоко присядь, утримуй положення без затримки дихання. Плавно підведись.',2,1,'hold']]
  const cal=calData.map(([name,hint,j,i,mode],n)=>{
-  const x={key:'cal-'+n,name,hint,j,i,mode,group:'Калістеніка',level_group:levels[i],eligible_levels:levels.slice(Math.max(1,i)),equipment:n===5?['safe_wall']:[],training_mode:'solo',contact_policy:'none',auto_plan_eligible:true}
+  const x={key:'cal-'+n,name,hint,j,i,mode,load_profile:'ordinary',group:'Калістеніка',level_group:levels[i],eligible_levels:levels.slice(Math.max(1,i)),equipment:n===5?['safe_wall']:[],training_mode:'solo',contact_policy:'none',auto_plan_eligible:true}
   db.push(x);return x
  })
  const lookup=Object.fromEntries(db.map(x=>[x.key,x]))
@@ -39,15 +39,15 @@ const athlete=(()=>{
  const legacyIsBox=x=>!!x&&(x.key.startsWith('base-')||['basis','foot','tech','def','combo','speed','tactic','apparatus','partner'].includes(x.primary_category)||
  /^bx_(power_01[01]|warm_006|end_(002|006|007|008|010|011|015|016|017|019|020|021)|coord_(015|016|020|022|023|025|026))$/.test(x.key))
  const visible=x=>!!x&&(Array.isArray(x.training_domains)?x.training_domains.includes(state.mode):legacyIsBox(x)===boxing())
- const optionalGear=(x,k)=>k==='exercise_mat'&&x?.no_special_equipment===true
+ const optionalGear=(x,k)=>['exercise_mat','safe_wall'].includes(k)&&x?.no_special_equipment===true
  const neededGear=x=>x.equipment.filter(k=>!optionalGear(x,k))
- const hasGear=(x,q)=>neededGear(x).every(k=>q.gear.includes(k))&&(!x.equipment_any_of?.length||x.equipment_any_of.some(k=>q.gear.includes(k)))
- const freeGear=x=>!neededGear(x).length&&!x.equipment_any_of?.length
+ const hasGear=(x,q)=>neededGear(x).every(k=>q.gear.includes(k))&&(!x.equipment_any_of?.length||x.equipment_any_of.some(k=>q.gear.includes(k)||optionalGear(x,k)))
+ const freeGear=x=>!neededGear(x).length&&(!x.equipment_any_of?.length||x.equipment_any_of.some(k=>optionalGear(x,k)))
  // Hide confirmed same-movement legacy aliases only when they are not in the user's existing favorites or skills.
- const aliases={'fit-3-0':'ft_strength_001','cal-0':'ft_strength_002','cal-4':'ft_strength_003','fit-4-0':'bx_strength_003','cal-2':'ft_strength_063','base-Бічний крок':'bx_foot_002'}
+ const aliases={'fit-3-0':'ft_strength_001','cal-0':'ft_strength_002','cal-4':'ft_strength_003','fit-4-0':'bx_strength_003','cal-2':'ft_strength_063','base-Бічний крок':'bx_foot_002','fit-3-2':'bx_strength_016'}
  const legacyUsed=x=>state.fav.includes(x.key)||state.skills.includes(x.key)
- const listed=x=>visible(x)&&(!aliases[x.key]||!visible(lookup[aliases[x.key]])||legacyUsed(x))
- const catalog=()=>db.filter(listed)
+ const listed=(x,q=p)=>visible(x)&&(!aliases[x.key]||!visible(lookup[aliases[x.key]])||legacyUsed(x)||x.key==='fit-3-2'&&!allowed(lookup[aliases[x.key]],q))
+ const catalog=(q=p)=>db.filter(x=>listed(x,q))
  const directions=()=>boxing()?[0]:p.dirs.some(Boolean)?p.dirs.filter(Boolean):[3]
  const inMode=v=>v.mode?v.mode===state.mode:(v.records||v.items).some(x=>legacyIsBox(lookup[x.key]))===boxing()
  const logs=()=>state.history.filter(inMode)
@@ -66,17 +66,34 @@ const athlete=(()=>{
  const row=(title,val='')=>'<div class="ptRow"><b>'+title+'</b><small>'+val+'</small></div>'
  const format=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n%60))
  const level=x=>grade[levels.indexOf(x.level_group)]
- const kit=x=>[...x.equipment.map(k=>(equip[k]||k)+(optionalGear(x,k)?' (за бажанням)':'')),...(x.equipment_any_of?.length?[x.equipment_any_of.map(k=>equip[k]||k).join(' або ')]:[])].join(', ')||'Без інвентарю'
+ const kit=x=>[...x.equipment.map(k=>(equip[k]||k)+(optionalGear(x,k)?(k==='safe_wall'?' (стійка стіна)':' (рівна підлога або килимок)'):'')),...(x.equipment_any_of?.length?[x.equipment_any_of.map(k=>equip[k]||k).join(' або ')]:[])].join(', ')||'Без інвентарю'
  const select=(name,list,v)=>'<select aria-label="'+esc(({goal:'Ціль',time:'Час',level:'Рівень',cat:'Категорія',lv:'Рівень вправи'})[name])+'" name="'+name+'">'+list.map((t,i)=>'<option value="'+i+'" '+(i==v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
  const checks=(name,list,vs)=>'<div class="ptGrid">'+list.map((s,i)=>'<label><input type="checkbox" name="'+name+'" value="'+i+'" '+(vs.includes(i)?'checked':'')+'><span>'+esc(s)+'</span></label>').join('')+'</div>'
  const days=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], kits=Object.keys(equip)
  const limits=['Без стрибків','Без опори на руки','Без вправ на підлозі','Без присідань та випадів','Без ударів']
+ const capacityFields=[['push','Віджимання від підлоги',['bx_strength_016','fit-3-2']],['squat','Присідання з власною вагою',['bx_strength_001']],['pull','Підтягування звичайним хватом',['bx_strength_015']]];
+ function capacityForm(q){
+  return '<details><summary>Моя поточна форма (необов’язково)</summary><p>Якщо знаєш: скільки чистих повторів можеш зробити без болю, залишивши приблизно 2 повтори в запасі. Не треба тестувати максимум. Порожнє поле = автоматичний підбір.</p>'+
+   capacityFields.map(([k,label,ids])=>'<label>'+label+'<input type="number" inputmode="numeric" min="1" max="100" name="cap_'+k+'" placeholder="Не знаю" value="'+esc(q.capacity?.[ids[0]]?.reps??(typeof q.capacity?.[ids[0]]==='number'?q.capacity[ids[0]]:''))+'"></label>').join('')+'</details>'
+ }
+ function readCapacity(f,prior={}){
+  const result={...prior};
+  for(const [k,,ids] of capacityFields){
+   if(!f.has('cap_'+k))continue;
+   const n=+f.get('cap_'+k);
+   for(const id of ids){if(Number.isInteger(n)&&n>=1&&n<=100)result[id]={reps:n,rir:2};else delete result[id]}
+  }
+  return result;
+ }
+ const masteredCache=new WeakMap();
+ const masteredFor=q=>{const c=masteredCache.get(q);if(c?.skills===state.skills&&c?.capacity===q.capacity&&c?.history===state.history&&c?.historyLength===state.history.length)return c.ids;const verified=state.history.slice(-30).flatMap(h=>(h.records||[]).filter(v=>v.reps>0&&Number.isInteger(v.actualRir)&&v.actualRir>=1&&v.form!==false&&!v.pain).map(v=>v.key));const ids=[...new Set([...state.skills,...verified,...Object.entries(q.capacity||{}).filter(([id,v])=>capacityFields.some(([, ,ids])=>ids.includes(id))&&Number(v?.reps??v)>0).map(([id])=>id)])];masteredCache.set(q,{skills:state.skills,capacity:q.capacity,history:state.history,historyLength:state.history.length,ids});return ids}
+
  function setup(){
   const q=p
   return '<h1>Твій план</h1><form class="ptForm" onsubmit="event.preventDefault();athlete.configure(this)">'+
   (boxing()?'':tile('Напрями',checks('dirs',sports.slice(1),directions().map(i=>i-1))))+
   tile('Параметри','<label>Ціль'+select('goal',goals,q.goal)+'</label><label>Рівень'+select('level',grade,q.level)+'</label><label>Час на заняття'+select('time',['10 хв','15 хв','20 хв','30 хв','35 хв','45 хв','60 хв'],q.time)+'</label>')+
-  tile('Дні тренувань','<p>Частота на тиждень дорівнює кількості вибраних днів.</p>'+checks('days',days,q.days))+
+  (boxing()?'':capacityForm(q))+tile('Дні тренувань','<p>Частота на тиждень дорівнює кількості вибраних днів.</p>'+checks('days',days,q.days))+
   tile('Інвентар','<details><summary>'+(q.gear.length?q.gear.length+' вибрано':'Без обладнання')+'</summary><p>Залиш порожнім для занять без обладнання.</p>'+b('Без обладнання','clearGear()')+checks('gear',Object.values(equip),q.gear.map(k=>kits.indexOf(k)))+'</details>')+
   tile('Обмеження',checks('limits',limits,q.limits)+'<label><input name="mute" type="checkbox" '+(q.mute?'checked':'')+'> Без звукових сигналів</label>')+
   '<button class="ptMain">Зберегти план</button></form>'
@@ -84,12 +101,12 @@ const athlete=(()=>{
  function configure(form){
   const f=new FormData(form),many=k=>f.getAll(k).map(Number)
   if(!boxing()&&!many('dirs').length||!many('days').length)return warn('Обери хоча б один напрям і день.')
-  p={dirs:boxing()?p.dirs:many('dirs').map(i=>i+1),days:many('days'),gear:many('gear').map(i=>kits[i]),limits:many('limits'),level:+f.get('level'),goal:+f.get('goal'),time:+f.get('time'),mute:f.has('mute')}
+  p={...p,capacity:readCapacity(f,p.capacity),dirs:boxing()?p.dirs:many('dirs').map(i=>i+1),days:many('days'),gear:many('gear').map(i=>kits[i]),limits:many('limits'),level:+f.get('level'),goal:+f.get('goal'),time:+f.get('time'),mute:f.has('mute')}
   if(save())go(0)
  }
  const matches=(x,q=p)=>x.level_group==='foundation'||x.eligible_levels?.includes(levels[q.level])
  function allowed(x,q=p){
-  if(!x||!visible(x)||!matches(x,q)||!['solo','solo_equipment'].includes(x.training_mode)||x.requires_coach||!x.auto_plan_eligible||!['none','equipment_only'].includes(x.contact_policy)||!hasGear(x,q)||!athletePlanner.prerequisitesMet(x,state.skills))return false
+  if(!x||!visible(x)||!matches(x,q)||!['solo','solo_equipment'].includes(x.training_mode)||x.requires_coach||!x.auto_plan_eligible||!['none','equipment_only'].includes(x.contact_policy)||!hasGear(x,q)||!athletePlanner.prerequisitesMet(x,masteredFor(q)))return false
   // Only movements with known compatible constraints are suggested when limitations are selected.
   if(!q.limits.length)return true
   if(x.j!==undefined){
@@ -111,16 +128,17 @@ const athlete=(()=>{
  const units={reps:'повт.',time:'с',hold:'с утримання',round:'с раунду'}
  const last=()=>logs().at(-1)
  const context=()=>plan?.context||p
- function entry(x,q=context()){const {maxSets,...it}=athletePlanner.entry(x,q,last()?.effort);return it}
+ function entry(x,q=context()){const {maxSets,targetSets,...it}=athletePlanner.entry(x,q,last()?.effort,{sport:state.mode,history:logs(),mastered:masteredFor(q)});return it}
  const tasks=d=>athletePlanner.tasks(d,lookup)
  const duration=d=>athletePlanner.duration(d,lookup)
  const period=d=>!d.items.length?'—':d.items.some(x=>x.mode==='reps')?'≈ '+Math.max(1,Math.ceil(duration(d)/60))+' хв':format(duration(d))
  const weekday=s=>(date(s).getDay()+6)%7
  function pick(dir){
-  return [[7,20,21,21,7,25],[0,4,0,0,4,4],[12,12,12,12,12,12],[0,4,5,5,6,0],[5,5,5,5,6,5],[13,13,13,13,13,13],[14,14,14,14,14,14]][dir][p.goal]
+  return [[7,20,21,21,7,25,20],[0,4,30,5,4,14,4],[12,12,12,12,12,12,12],[0,4,30,5,6,14,4],[5,5,5,5,6,5,5],[13,13,13,13,13,13,13],[14,14,14,14,14,14,14]][dir]?.[p.goal]??0
  }
  function build(id,q=p){
-  return athletePlanner.build({id,title:programs[id],db:catalog(),lookup,p:q,mode:state.mode,allowed,prior:last()?.records.map(r=>r.key)||[],effort:last()?.effort,mastered:state.skills})
+  const readyGoals={4:1,5:3,10:4,11:5,13:5,14:5,20:1,21:3,25:5,30:2};if(q===p&&readyGoals[id]!==undefined)q={...q,goal:readyGoals[id]};
+  return athletePlanner.build({id,title:programs[id],db:catalog(q),lookup,p:q,mode:state.mode,allowed,prior:last()?.records.map(r=>r.key)||[],effort:last()?.effort,mastered:masteredFor(q),history:logs()})
  }
 
  const legacy=()=>boxer.log.filter(v=>!!v.fitness!==boxing()).map(v=>({day:v.day,title:v.fitness?'Фітнес · '+fitGoals[v.goal]?.[0]:v.rounds?genGoals[v.goal]:boxingSessions[v.id]?.[0]}))
@@ -196,14 +214,14 @@ const athlete=(()=>{
   }).join('')
   show('<div class="row"><h2>'+collections[group]+'</h2>'+closeBtn()+'</div><p>'+courseLevel[level]+' · '+count+' рази на тиждень · 8 тижнів</p>'+(level>p.level?'<p>Навантаження адаптовано до твого рівня: '+grade[p.level]+'.</p>':'')+'<p>Повторюй цей розклад щотижня. Вправи залежать від історії занять.</p><label>Тиждень<select onchange="athlete.course('+group+','+i+',+this.value)">'+Array.from({length:8},(_,k)=>'<option '+(week===k+1?'selected':'')+'>'+(k+1)+'</option>').join('')+'</select></label>'+days)
  }
- const quickGroups=['Усе тіло','Прес','Ноги','Руки']
- const quickIds=[[4,5,6,12,0],[3,3,3],[2,19,2],[18,1,18]]
+ const quickGroups=['Усе тіло','Прес','Ноги','Руки','Груди','Спина','Плечі','Схуднення']
+ const quickIds=[[4,5,6,12,0],[3,3,3],[2,19,28,29],[18,27,26],[15,15,15],[16,16,16],[17,17,17],[30,5,0]]
  const quickNames=['Сила всього тіла','Витривалість','Тонус і баланс','Калістеніка','Усе тіло']
  let quickPlans=[]
  function quickList(g){
   quickPlans=[]
   const rows=quickIds[g].map((id,i)=>{
-   const d=build(id,{...p,gear:[],time:i+1,goal:id===4?1:id===5?3:0})
+   const d=build(id,{...p,gear:[],time:i+1,goal:g===7?2:id===4?1:id===5?3:p.goal===6?6:0})
    if(!d.items.length||quickPlans.some(prev=>JSON.stringify(prev.items)===JSON.stringify(d.items)))return ''
    if(!g)d.title=quickNames[i]
    const n=d.items.length,index=quickPlans.push(d)-1
@@ -265,19 +283,20 @@ const athlete=(()=>{
   const strengthMuscles=[2,3,4,5,5,2,5,6,6,7,2,2,4,6,6,3,5,6,3,2,3,4,2,5,3,2]
   const muscle=x.primary_muscles?.map(k=>boxingLibrary.muscle_catalog?.find(m=>m.id===k)?.title_ru||k).join(', ')||(x.key.startsWith('bx_strength_')?muscles[strengthMuscles[Number(x.key.slice(-3))-1]]:'')
   const pic='<div class="ptPic" role="img" aria-label="'+esc(x.group)+'">'+(f?icon(['M4 21l6-8 4 1 4 7M7 10l5-5 5 5 5-1M12 5v8','M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5','M4 20h7l-4-8h9l-3-8M6 7h14','M2 18h20M3 15l13-6 3 6M20 5a2 2 0 1 0 .1 0','M1 18h22M4 16l9-7 6 7','M4 19h16M5 15l5 2 4-8 6 1','M1 8h17l-1 9h-5M7 8v10','M4 20h16M4 16l9-3V3'][x.j],x.group):portrait(1))+'</div>'
+  const doseForCard=()=>{if(boxing())return '';if(!allowed(x,p))return '<p class="muted">Поточні параметри не дозволяють автоматично призначити цю вправу. Перевір інвентар, навички та обмеження.</p>';const it=athletePlanner.entry(x,p,last()?.effort,{sport:state.mode,history:logs(),mastered:masteredFor(p)});return '<div class="ptTile"><strong>Орієнтир для тебе · '+grade[p.level]+'</strong><p>'+it.targetSets+' × '+it.value+' '+units[it.mode]+(x.default_dose?.per_side?' на бік':'')+' · '+it.rest+' с відпочинку'+(it.rir!==null&&it.rir!==undefined?' · запас '+it.rir+' повт.':'')+'</p><small>Залежить від цілі, техніки та самопочуття; можна змінити у плані.</small></div>'};
   const actions=b(state.fav.includes(x.key)?'★ В обраних':'☆ До обраних','mark('+i+',\'fav\')')+b(state.skills.includes(x.key)?'✓ Освоєно':'Вмію виконувати','mark('+i+',\'skills\')')
   if(!f){
    openDrills({mode:'all'})
    $('#libRows button[data-id="'+x.index+'"]').click()
    $('#libDetail .libBack').onclick=()=>modal.close()
-   $('#libDetail h3').insertAdjacentHTML('afterend',(muscle?'<p>'+muscle+'</p>':'')+(!x.goal_ru?'<p>Мета · '+esc(x.group)+'</p>':'')+(!x.video_refs?.length&&!drillMap(x)&&!x.id?pic:'')+'<div class="ptGrid">'+actions+'</div>')
+   $('#libDetail h3').insertAdjacentHTML('afterend',(muscle?'<p>'+muscle+'</p>':'')+(!x.goal_ru?'<p>Мета · '+esc(x.group)+'</p>':'')+(!x.video_refs?.length&&!drillMap(x)&&!x.id?pic:'')+doseForCard()+'<div class="ptGrid">'+actions+'</div>')
    return
   }
   const series=x.j===3?push:x.mode&&x.j===5?plank:fit[x.j],pos=series.indexOf(x)
-  show('<div class="row"><small>'+level(x)+'</small>'+closeBtn()+'</div><h2>'+x.name+'</h2>'+pic+'<div class="ptGrid">'+actions+'</div><p>'+kit(x)+' · '+muscles[x.j]+'</p>'+tile('Мета', ['Ритм','Координація','Сила ніг','Сила рук','Стабільність таза','Контроль корпусу','Рівновага','Контроль опори'][x.j])+tile('Як виконувати',x.hint)+tile('Типова помилка',mistakes[x.j])+tile('Простіше',pos>0?series[pos-1].hint:'Зменш амплітуду. Зроби один повільний повтор і перевір рівновагу.')+tile('Складніше',pos>=0&&pos<series.length-1?series[pos+1].hint:'Додай паузу в кінці руху, зберігаючи контроль.'))
+  show('<div class="row"><small>'+level(x)+'</small>'+closeBtn()+'</div><h2>'+x.name+'</h2>'+pic+'<div class="ptGrid">'+actions+'</div>'+doseForCard()+'<p>'+kit(x)+' · '+muscles[x.j]+'</p>'+tile('Мета', ['Ритм','Координація','Сила ніг','Сила рук','Стабільність таза','Контроль корпусу','Рівновага','Контроль опори'][x.j])+tile('Як виконувати',x.hint)+tile('Типова помилка',mistakes[x.j])+tile('Простіше',pos>0?series[pos-1].hint:'Зменш амплітуду. Зроби один повільний повтор і перевір рівновагу.')+tile('Складніше',pos>=0&&pos<series.length-1?series[pos+1].hint:'Додай паузу в кінці руху, зберігаючи контроль.'))
  }
  const none='<p>Немає сумісних вправ. Перевір рівень, навички, обмеження й інвентар у профілі.</p>'
- const summary=x=>x.sets+' × '+x.value+' '+units[x.mode]+(lookup[x.key]?.default_dose?.per_side?' на бік':'')
+ const summary=x=>x.sets+' × '+x.value+' '+units[x.mode]+(lookup[x.key]?.default_dose?.per_side?' на бік':'')+(x.rir!==null&&x.rir!==undefined&&x.mode==='reps'?' · запас '+x.rir+' повт.':'')
  function preview(id){plan=build(id);edit()}
  function generator(){
   const ids=programs.map((_,i)=>i).filter(i=>boxingPrograms.includes(i)===boxing())
@@ -288,20 +307,20 @@ const athlete=(()=>{
    '<label>Час'+select('time',['10 хв','15 хв','20 хв','30 хв','35 хв','45 хв','60 хв'],p.time)+'</label>'+
    '<p>Інвентар та обмеження — з профілю. Можна змінити лише для цього плану.</p>'+
    '<details><summary>Інвентар</summary>'+checks('gear',Object.values(equip),p.gear.map(k=>kits.indexOf(k)))+'</details>'+
-   '<details><summary>Обмеження</summary>'+checks('limits',limits,p.limits)+'</details>'+
+   '<details><summary>Обмеження</summary>'+checks('limits',limits,p.limits)+'</details>'+(boxing()?'':capacityForm(p))+
    '<button class="ptMain">Скласти тренування</button></form>')
  }
  function generate(form){
-  const f=new FormData(form),q={...p,goal:+f.get('goal'),level:+f.get('level'),time:+f.get('time'),gear:f.getAll('gear').map(k=>kits[+k]).filter(Boolean),limits:f.getAll('limits').map(Number)}
+  const f=new FormData(form),q={...p,capacity:readCapacity(f,p.capacity),goal:+f.get('goal'),level:+f.get('level'),time:+f.get('time'),gear:f.getAll('gear').map(k=>kits[+k]).filter(Boolean),limits:f.getAll('limits').map(Number)}
   plan=build(+f.get('program'),q);edit()
  }
 
  function edit(){
   const used=plan.items.map(x=>lookup[x.key]),q=context()
   show('<div class="row"><h2>'+esc(plan.title)+'</h2>'+closeBtn()+'</div><p>'+grade[q.level]+' · '+goals[q.goal]+' · '+period(plan)+'</p><p>'+kit({equipment:[...new Set(used.flatMap(x=>[...neededGear(x),...(x.equipment_any_of?.filter(k=>q.gear.includes(k)).slice(0,1)||[])]))]})+'</p>'+
-  (plan.notes?.map(n=>'<p class="muted">'+esc(n)+'</p>').join('')||'')+'<p class="muted">Орієнтовний план для здорових дорослих. Не виконуй рухи через біль; незнайому техніку спочатку перевір із тренером.</p>'+(plan.items.length?b(run?'Повернутися до активного заняття':'Почати тренування','start()','ptMain'):plan.title==='Моє тренування'?'<p>Додай першу вправу, потім обери кількість підходів та відпочинок.</p>':none)+
+  (plan.notes?.map(n=>'<p class="muted">'+esc(n)+'</p>').join('')||'')+(used.some(x=>x.equipment.includes('safe_wall')||x.equipment_any_of?.includes('safe_wall'))?'<p class="muted">Для частини вправ потрібна стійка стіна або зазначена опора.</p>':'')+'<p class="muted">Орієнтовний план для здорових дорослих. Не виконуй рухи через біль; незнайому техніку спочатку перевір із тренером.</p>'+(plan.items.length?b(run?'Повернутися до активного заняття':'Почати тренування','start()','ptMain'):plan.title==='Моє тренування'?'<p>Додай першу вправу, потім обери кількість підходів та відпочинок.</p>':none)+
   b(plan.circle?'Коловий порядок ✓':'За підходами','circle()','ptLink')+
-  plan.items.map((x,i)=>'<details class="ptTile"><summary>'+esc(used[i].name)+'<br><small>'+(x.part?x.part+' · ':'')+summary(x)+'</small></summary><p>'+esc(used[i].hint)+'</p>'+
+  plan.items.map((x,i)=>'<details class="ptTile"><summary>'+esc(used[i].name)+'<br><small>'+(x.part?x.part+' · ':'')+summary(x)+'</small></summary><p>'+esc(used[i].hint)+'</p>'+(x.note?'<p class="muted">'+esc(x.note)+'</p>':'')+
   '<div class="ptGrid">'+Object.entries({sets:'Підходи',value:units[x.mode],rest:'Відпочинок, с'}).map(([k,v])=>'<label>'+v+'<input type="number" min="'+(k==='rest'?0:1)+'" max="'+(k==='sets'?10:600)+'" value="'+x[k]+'" onchange="athlete.change('+i+',this,\''+k+'\')"></label>').join('')+'</div><div class="ptGrid">'+(i?b('↑ Вище','move('+i+',-1)'):'')+(i<used.length-1?b('↓ Нижче','move('+i+',1)'):'')+b('Замінити','choose('+i+')')+b('Прибрати','remove('+i+')')+'</div></details>').join('')+
   b('＋ Додати вправу','choose(-1)','ptLink')+(plan.items.length?b('Зберегти програму','preset()','ptLink'):''))
  }
@@ -338,7 +357,7 @@ const athlete=(()=>{
   else{
    const reps=x.mode==='reps'?Number($('#ptReps')?.value):0
    if(!skip&&x.mode==='reps'&&(!Number.isInteger(reps)||reps<1||reps>999)){run.total-=spent;warn('Вкажи кількість від 1 до 999.');return}
-   if(!skip)run.records.push({...x,reps,seconds:Math.floor(spent/1000)})
+   if(!skip){const record={...x,reps,seconds:Math.floor(spent/1000)};delete record.rir;if(x.actualRir===undefined)delete record.actualRir;run.records.push(record)}
    else (run.skipped??=[]).push({key:x.key,mode:x.mode,i:x.i,j:x.j,side:x.side||null})
    run.at++
    if(run.at===run.list.length){run.done=true;run.since=null}
@@ -360,6 +379,7 @@ const athlete=(()=>{
   return '<div class="ptPlayer">'+row(run.rest?'Відпочинок':x.mode==='round'?'Раунд '+run.list.slice(0,run.at+1).filter(it=>it.mode==='round').length:'Підхід '+(x.j+1)+' / '+x.sets,(run.at+1)+' / '+run.list.length)+
   '<progress value="'+run.at+'" max="'+run.list.length+'"></progress><h2>'+esc(run.rest?'Віднови дихання':a.name+(x.side?' · бік '+x.side+'/2':''))+'</h2><output id="ptClock"></output>'+
   (reps?'<label>Виконано повторів · ціль '+x.value+(a.default_dose?.per_side?' на бік · разом':'')+'<input id="ptReps" type="number" inputmode="numeric" min="1" max="999" value="'+esc(x.actual??x.value*(a.default_dose?.per_side?2:1))+'" oninput="athlete.reps(this.value)"></label>':'')+
+  (reps&&!boxing()&&x.rir!==null&&x.rir!==undefined?'<label>Скільки ще чистих повторів залишилось?<select aria-label="Запас повторень" onchange="athlete.recordRir(this.value)"><option value="" '+(x.actualRir===undefined?'selected':'')+'>Не знаю</option>'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(x.actualRir===n?'selected':'')+'>'+(n===4?'4+':n)+'</option>').join('')+'</select></label>'+(x.rir!==undefined&&x.rir!==null?'<small>Ціль: залишити '+x.rir+' повтори в запасі. Не тренуйся через біль.</small>':''):'')+
   '<p>'+esc(run.rest?'Підготуйся до наступного підходу.':a.hint)+'</p>'+
   (next?row('Далі',esc(lookup[next.key].name)):'<small>Останній підхід</small>')+
   '<div class="ptControls">'+b(run.since?'Пауза':'Продовжити','pause()')+b(run.rest?'Далі':'Готово','finish()','ptMain')+
@@ -368,7 +388,7 @@ const athlete=(()=>{
  function report(h){
   const sum=k=>h.records.reduce((n,x)=>n+x[k],0)
   return tile('',row('Загальний час',format(h.total/1000))+row('Підходи',h.records.length)+(h.skipped?.length?row('Пропущено',h.skipped.length):'')+row('Раунди',h.records.filter(x=>x.mode==='round').length)+row('Повтори',sum('reps'))+
-   h.records.map(x=>row(esc(lookup[x.key]?.name||x.key),x.reps?x.reps+' повт.':format(x.seconds)+(x.side?' · бік '+x.side:''))).join(''))
+   h.records.map(x=>row(esc(lookup[x.key]?.name||x.key),x.reps?x.reps+' повт.'+(Number.isInteger(x.actualRir)?' · запас '+(x.actualRir===4?'4+':x.actualRir):''):format(x.seconds)+(x.side?' · бік '+x.side:''))).join(''))
  }
  const efforts=['Легко','Нормально','Важко']
  function complete(effort){
@@ -424,8 +444,8 @@ const athlete=(()=>{
  change(i,input,k){if(!input.checkValidity()||!input.value){input.value=plan.items[i][k];return}plan.items[i][k]=+input.value;const top=modal.scrollTop;edit();modal.querySelectorAll('details')[i].open=true;modal.scrollTop=top},
  move(i,n){const a=plan.items;a.splice(i+n,0,a.splice(i,1)[0]);edit()},circle(){plan.circle=!plan.circle;edit()},remove(i){plan.items.splice(i,1);edit()},
  narrow(el){for(const e of $('#ptOptions').children)e.hidden=!e.innerText.toLowerCase().includes(el.value.toLowerCase())},
- replace(i,j,live){const x=db[j];if(!allowed(x,live?run.context||p:context()))return;if(live){run.total+=run.ms;delete current().actual;const next=entry(x,run.context||p);current().key=x.key;current().value=Math.min(current().value,next.value);current().rest=current().side===1?0:Math.max(current().rest,next.rest);run.ms=0;save();resumeView()}else{if(i<0)plan.items.push(entry(x));else plan.items[i]={...entry(x),part:plan.items[i].part};edit()}},
- swap(){suspend();renderPage();choose(0,true)},reps(v){current().actual=v;save()},
+ replace(i,j,live){const x=db[j];if(!allowed(x,live?run.context||p:context()))return;if(live){run.total+=run.ms;delete current().actual;delete current().actualRir;const next=entry(x,run.context||p);current().key=x.key;current().value=Math.min(current().value,next.value);current().rir=next.rir;current().repRange=next.repRange;current().rest=current().side===1?0:Math.max(current().rest,next.rest);run.ms=0;save();resumeView()}else{if(i<0)plan.items.push(entry(x));else plan.items[i]={...entry(x),part:plan.items[i].part};edit()}},
+ swap(){suspend();renderPage();choose(0,true)},reps(v){current().actual=v;save()},recordRir(v){if(v==='')delete current().actualRir;else current().actualRir=Math.max(0,Math.min(4,Number(v)));save()},
  end(){suspend();run.total+=run.ms;run.done=true;save();renderPage()},minimize(){suspend();go(0)},
  month(n){const d=date(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);renderPage()}
  }
