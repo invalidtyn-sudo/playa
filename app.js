@@ -75,7 +75,8 @@ function boxerGo(i){boxerTab=i;boxingHome();window.scrollTo(0,0)}
 function storeBoxer(){
  try{localStorage.setItem(boxerKey,JSON.stringify(boxer))}catch{alert('Не вдалося зберегти дані спортсмена.')}
 }
-function boxingHome(){
+function boxingHome(){return athlete.renderPage()}
+function previousBoxingHome(){
  const logo=app.querySelector('header .tag').outerHTML
  const {log,focus}=boxer
  const count=log.length

@@ -41,7 +41,17 @@ function mountCoachTools(nav){
  const timer=clock(),watch=clock()
  // Both clocks share a single screen lock, including in mini mode.
  let screenLock=null,requestingLock=false
- const needsScreen=()=>!document.hidden&&(timer.start!==null||watch.start!==null)
+ let personalRunning=false
+ document.addEventListener('personalClock',({detail})=>{
+  if(detail==='enable'){enableAudio();if(useMedia)sound(['count'])}
+  if(detail==='bell')sound(['bell'])
+  if(detail==='active'||detail==='idle'||detail==='stop'){
+   personalRunning=detail==='active'
+   syncScreen()
+   if(detail==='stop'&&timer.start===null)releaseAudio()
+  }
+ })
+ const needsScreen=()=>!document.hidden&&(timer.start!==null||watch.start!==null||personalRunning)
  async function syncScreen(){
   if(!navigator.wakeLock)return
   if(!needsScreen()){

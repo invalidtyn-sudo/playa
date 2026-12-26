@@ -1,0 +1,49 @@
+
+body.athleteMode{color-scheme:dark;--bg:#101113;--ink:#fafafa;--sub:#b5b8bd;--line:#303338;--card:#1c1e21;--soft:#292c30;--blue:#a7f377;--mint:#a7f377;background:var(--bg);color:var(--ink)}
+.pt,.ptForm{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.pt{padding:16px 0 calc(96px + env(safe-area-inset-bottom))}
+.pt :is(h1,h2,h3,p),.ptTile h3{margin:0}
+.pt h1{font-size:clamp(26px,7vw,38px)}
+.pt :is(p,small),.ptTile small,.ptTile p{color:var(--sub);line-height:1.5}
+.ptTile,.ptHero{display:grid;gap:14px;padding:18px;background:var(--card);border-radius:22px;min-width:0}
+.ptHero{background:radial-gradient(ellipse at top right,#35472b,transparent 75%),var(--card);gap:18px;padding:24px}
+.ptHero small{color:var(--mint);font-weight:750;text-transform:uppercase;letter-spacing:.08em}
+.ptGrid,.ptControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ptRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ptRow small{text-align:right}
+.athleteMode :is(.pt,.ptTile,.ptGrid,.ptForm,#modal) button:not(.libIcon,.libBack){background:var(--soft);color:var(--ink);min-height:46px;white-space:normal;overflow-wrap:anywhere}
+.athleteMode :is(.pt,#modal) button.ptMain,.athleteMode .pt button.ptOn{background:var(--mint)!important;color:#101610!important;min-height:56px;font-size:16px;width:100%;font-weight:800}
+.athleteMode button.ptLink{display:block;text-align:left;padding:14px;width:100%;margin:5px 0}
+.athleteMode .ptLink small{font-weight:500}
+.athleteMode .ptTile summary,.pt summary{padding:10px 0;cursor:pointer;min-height:44px}
+.athleteMode #modal .ptTile{margin:10px 0;background:var(--bg)}
+.ptForm label,.ptTile label{margin:0;display:block}
+.ptForm input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--mint);flex:none}
+.ptForm .ptGrid label{display:flex;align-items:center;gap:7px;min-height:46px;padding:8px;background:var(--soft);border-radius:14px;font-size:13px}
+.ptForm .ptGrid label:has(:checked){color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+.ptWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:var(--sub)}
+.ptWeek strong{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--soft);margin:4px auto;width:100%;max-width:44px;color:white}
+.ptWeek .hit{background:var(--mint);color:#101113}.ptWeek .now{outline:1px solid var(--mint)}
+.athleteMode nav.ptNav{grid-template-columns:repeat(5,minmax(0,1fr));width:min(540px,calc(100% - 12px));bottom:max(8px,env(safe-area-inset-bottom));padding:4px;gap:0}
+.athleteMode nav.ptNav button{font-size:clamp(9px,2.55vw,12px);padding:0;letter-spacing:-.3px;min-height:62px}
+.athleteMode nav.ptNav button[aria-current]{color:var(--mint);background:#a7f37711}
+.ptPlayer{display:grid;gap:18px;text-align:center}
+.ptPlayer progress{width:100%;accent-color:var(--mint);height:7px}
+.ptPlayer output{font-size:clamp(62px,20vw,100px);font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:var(--mint)}
+.ptControls{position:sticky;bottom:env(safe-area-inset-bottom);background:var(--bg);padding:8px 0}
+.ptControls button{min-height:56px!important}
+.ptPic{display:grid;place-items:center;padding:16px;color:var(--mint)}
+.ptPic svg,.ptPic .toon{width:88px;height:88px}
+.ptGrid select,.pt input,.pt select{min-width:0;max-width:100%}
+@media(prefers-reduced-motion:no-preference){.ptHero,.ptPlayer{animation:ptIn .18s ease-out}@keyframes ptIn{from{opacity:.45;transform:translateY(4px)}}}
+
+.athleteMode .pt input:not([type=checkbox]),.athleteMode .pt select{background:#202226;border:1px solid #3b3e42;margin:4px 0;min-height:48px}
+.athleteMode .ptGrid label{min-width:0}
+.athleteMode .pt .ptForm label:has(input[type=checkbox]){padding-inline:6px}
+.athleteMode .ptForm .ptGrid input{margin:0}
+.athleteMode #modal .ptGrid button{padding:8px}
+.athleteMode .ptTile h3{line-height:1.3}
+.athleteMode .ptGrid{align-items:stretch}
+.athleteMode .pt .ptPlayer p{font-size:17px}
+.athleteMode .pt progress::-webkit-progress-value{background:var(--mint)}
+.athleteMode .pt progress::-webkit-progress-bar{background:var(--line);border-radius:10px}
