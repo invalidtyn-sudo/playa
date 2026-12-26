@@ -186,14 +186,47 @@ const athlete=(()=>{
   '<h3>Готові програми</h3><div class="ptGrid">'+programs.map((t,i)=>boxingPrograms.includes(i)===boxing()?b(t,'preview('+i+')'):'').join('')+'</div>'+
   (boxing()?'':tile('Калістеніка · шлях до віджимань',push.map((x,i)=>b((i+1)+' · '+x.name+(state.skills.includes(x.key)?' ✓':''),'card('+db.indexOf(x)+')','ptLink')).join('')))
  }
+ let browseGear=''
+ const gearOptions=()=>boxing()?[['','Без інвентарю','person'],['heavy_bag','Мішок','bag'],['focus_mitts','Лапи','mitt'],['floor_markers','Мітки','mark']]:[['','Власна вага','person'],['dumbbells','Гантелі','weight'],['exercise_mat','Килимок','mat'],['resistance_band','Гумка','band']]
+ const gearPaths={
+ person:'M12 3a2 2 0 1 0 .01 0M3 8l9 2 9-2M12 10v5l-6 6m6-6 6 6',
+ bag:'M9 6l3-4 3 4M7 8q0-2 2-2h6q2 0 2 2v11q0 2-2 2H9q-2 0-2-2zM7 10h10M7 17h10',
+ mitt:'M5 13C1 1 16-2 18 8l1 6-3 6H8zM9 20v2h7v-2M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ mark:'M3 18h18L15 5H9zM6 13h12M8 9h8M2 21h20',
+ weight:boxerPaths[1],mat:'M7 7h10a5 5 0 0 1 0 10H7a5 5 0 0 1 0-10m0 0a5 5 0 0 1 0 10m0-3a2 2 0 1 1 2-2m6-5v10',
+ band:'M5 17C-3 5 14-1 19 7c4 7-9 19-13 10s7-14 10-8c2 4-4 9-6 6'
+ }
+ const withGear=(x,k)=>k?x.equipment.includes(k):!x.equipment.length
+ function overview(){
+  if(screen==='catalog')return b('‹ До огляду','go(2)','ptLink')+(browseGear?'<h3>'+esc(equip[browseGear])+'</h3>':'')+catalogue()
+  const first=pick(direction(0))
+  const ids=[...new Set([first,...(boxing()?boxingPrograms:[0,5,12,2,4])])].filter(i=>build(i).items.length).slice(0,boxing()?3:4)
+  const slides=ids.map(i=>{
+   const plan=build(i),photo=boxing()?i-7:[1,3,12].includes(i)?5:[2,4].includes(i)?4:3
+   return '<button class="ovCard" onclick="athlete.preview('+i+')"><span class="ovPhoto" style="background-position:'+['0.2%','50%','99.8%'][photo%3]+' '+(photo<3?'0%':'97%')+'"></span><span class="ovInfo"><strong>'+plan.title+'</strong><small>'+grade[p.level]+' · '+plan.items.length+' вправ</small><span class="ovAction"><span>'+period(plan)+'</span><b>Почати →</b></span></span></button>'
+  }).join('')
+  const gear=gearOptions().filter(([k])=>catalog().some(x=>withGear(x,k)))
+  return '<div class="ovHead"><h2>Для тебе</h2><p>'+goals[p.goal]+' · '+p.days.length+' дн. на тиждень</p></div>'+
+   (slides?'<div class="ovTrack" onscroll="athlete.dots(this)">'+slides+'</div><div class="ovDots">'+ids.map((_,i)=>'<i></i>').join('')+'</div>':none)+
+   '<h2>Інвентар</h2><div class="ovGear">'+gear.map(([k,t,g])=>b('<span>'+icon(gearPaths[g],t)+'</span>'+t,"browse('"+k+"')")).join('')+'</div>'+
+   b(row('Бібліотека вправ','Показати все ›'),'browse()','ptLink')+
+   gear.map(([k,t])=>'<section class="ovSet">'+b(row(t,'Усі ›'),"browse('"+k+"')",'ptLink')+catalog().filter(x=>withGear(x,k)).slice(0,3).map(x=>b(esc(x.name)+'<small>'+level(x)+'</small>','card('+db.indexOf(x)+')','ptLink')).join('')+'</section>').join('')
+ }
+ function browse(k){
+  filter={free:k===''};browseGear=k||'';screen='catalog';renderPage();scrollTo(0,0)
+ }
+ function dots(el){
+  const i=Math.round(el.scrollLeft/(el.children[1]?.offsetLeft-el.children[0].offsetLeft||1))
+  Array.from(el.nextElementSibling.children).forEach((d,j)=>d.classList.toggle('current',j===i))
+ }
  function catalogue(){
   const list=[...new Set(catalog().map(x=>x.group))]
   return '<input type="search" aria-label="Пошук" placeholder="Назва або м’язи" value="'+esc(filter.q||'')+'" oninput="athlete.search(this.value)"><div class="ptGrid" onchange="athlete.filters(this)">'+select('cat',['Усі категорії',...list],filter.cat)+select('lv',['Усі рівні',...grade],filter.lv)+'</div>'+
-  '<div class="ptGrid">'+b('★ Обрані',"toggle('fav')",filter.fav?'ptOn':'')+b('Мій рівень','toggle(\'mine\')',filter.mine?'ptOn':'')+'</div><div class="ptGrid">'+b('Без інвентарю',"toggle('free')",filter.free?'ptOn':'')+b('З відео',"toggle('video')",filter.video?'ptOn':'')+'</div><div id="ptResults"></div>'
+  '<div class="ptGrid">'+b('★ Обрані',"toggle('fav')",filter.fav?'ptOn':'')+b('Мій рівень','toggle(\'mine\')',filter.mine?'ptOn':'')+'</div><div class="ptGrid">'+(browseGear?b('Увесь інвентар','browse()'):b('Без інвентарю',"toggle('free')",filter.free?'ptOn':''))+b('З відео',"toggle('video')",filter.video?'ptOn':'')+'</div><div id="ptResults"></div>'
  }
  function results(){
   const list=[...new Set(catalog().map(x=>x.group))]
-  const found=catalog().filter(x=>(!filter.video||x.video_refs?.length)&&(!filter.free||!x.equipment.length)&&(!+filter.cat||x.group===list[filter.cat-1])&&(!+filter.lv||x.level_group===levels[filter.lv-1])&&(!filter.mine||matches(x))&&(!filter.fav||state.fav.includes(x.key))&&[x.name,x.alias,x.group,x.goal_ru,muscles[x.j],kit(x)].join(' ').toLowerCase().includes((filter.q||'').toLowerCase().trim()))
+  const found=catalog().filter(x=>(!browseGear||withGear(x,browseGear))&&(!filter.video||x.video_refs?.length)&&(!filter.free||!x.equipment.length)&&(!+filter.cat||x.group===list[filter.cat-1])&&(!+filter.lv||x.level_group===levels[filter.lv-1])&&(!filter.mine||matches(x))&&(!filter.fav||state.fav.includes(x.key))&&[x.name,x.alias,x.group,x.goal_ru,muscles[x.j],kit(x)].join(' ').toLowerCase().includes((filter.q||'').toLowerCase().trim()))
   $('#ptResults').innerHTML='<p>'+found.length+' вправ</p>'+found.map(x=>b('<small>'+esc(x.group)+' · '+level(x)+'</small><br>'+esc(x.name)+(state.fav.includes(x.key)?' ★':''),'card('+db.indexOf(x)+')','ptLink')).join('')
  }
  function card(i){
@@ -306,18 +339,18 @@ const athlete=(()=>{
    tile('Особисті досягнення',row('Освоєно',badges().length)+badges().map(k=>'<p>'+esc(lookup[k]?.name)+'</p>').join('')+Object.entries(reps).map(([k,v])=>row(esc(lookup[k].name),v[0]+' → '+v.at(-1)+' · рекорд '+Math.max(...v)+(type(lookup[k])==='hold'?' с':' повт.'))).join(''))+
    '<h3>Історія</h3>'+ (h.reverse().map(v=>'<details class="ptTile"><summary>'+esc(v.title)+' · '+esc(v.day)+'</summary>'+(v.records?efforts[v.effort]+report(v):'Попередня версія · без виміру часу')+'</details>').join('')||'<p>Тут з’являться завершені заняття.</p>')
  }
- const tabs=['Головна','Тренування','Вправи','Прогрес','Профіль']
- const icons=[boxerPaths[0],boxerPaths[1],'M3 5h7v15H3zM14 5h7v15h-7z','M4 20v-6m8 6V9m8 11V3',boxerPaths[2]]
+ const tabs=['Головна','Тренування','Огляд','Прогрес','Профіль']
+ const icons=[boxerPaths[0],boxerPaths[1],'M12 2a10 10 0 1 0 .01 0M16 8l-2.5 5.5L8 16l2.5-5.5z','M4 20v-6m8 6V9m8 11V3',boxerPaths[2]]
  function renderPage(){
   if(!athleteMode)return
   clearInterval(interval)
   const logo=app.querySelector('header .tag').outerHTML
   const live=run&&screen==='live'
   const body=live?(run.done?'<h1>Результат</h1>'+report(run)+(run.records.length?'<h3>Як було? Збережи результат</h3>'+efforts.map((t,i)=>b(t,'complete('+i+')','ptLink')).join(''):b('Закрити','complete(1)','ptMain')):player()):
-  screen==='setup'&&tab===4?setup():(tab?'<h1>'+tabs[tab]+'</h1>':'')+[home,training,catalogue,stats,()=>modePicker()+tile(esc(boxer.name||'Спортсмен'),row(goals[p.goal],grade[p.level])+row('Тренувань на тиждень',p.days.length)+b('План і налаштування','setup()','ptMain')+b('Дані спортсмена','profile()','ptLink'))][tab]()
+  screen==='setup'&&tab===4?setup():(tab?'<h1>'+tabs[tab]+'</h1>':'')+[home,training,overview,stats,()=>modePicker()+tile(esc(boxer.name||'Спортсмен'),row(goals[p.goal],grade[p.level])+row('Тренувань на тиждень',p.days.length)+b('План і налаштування','setup()','ptMain')+b('Дані спортсмена','profile()','ptLink'))][tab]()
   app.innerHTML='<header>'+logo+(live?b('Згорнути','minimize()'):b('До тренера','coach()','coachReturn'))+'</header><div class="pt">'+(run&&!live?b(run.done?'Зберегти результат':'Продовжити заняття','resumeView()','ptMain'):'')+body+'</div>'+
   (p&&!live?'<nav class="bxNav ptNav">'+tabs.map((t,i)=>'<button '+(tab===i?'aria-current="page"':'')+' onclick="athlete.go('+i+')">'+icon(icons[i],t)+t+'</button>').join('')+'</nav>':'')
-  if($('#ptResults'))results()
+  if($('#ptResults'))results();if($('.ovTrack'))dots($('.ovTrack'))
   signal(live&&run.since?'active':'idle')
   if(live&&!run.done){interval=setInterval(tick,200);tick()}
  }
@@ -329,7 +362,7 @@ const athlete=(()=>{
  setInterval(()=>{if(run?.since){run.ms=elapsed();run.since=Date.now();save()}},5000)
  document.addEventListener('visibilitychange',()=>{if(document.hidden){suspend();if(athleteMode&&run)renderPage()}})
  window.addEventListener('DOMContentLoaded',()=>{if(run){if(run.since){run.since=null;save()}screen='live';switchRole(true)}})
- return {renderPage,go,configure,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
+ return {browse,dots,renderPage,go,configure,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
  clearGear(){document.querySelectorAll('[name=gear]').forEach(e=>e.checked=false)},
  setup(){if(run)return resumeView();screen='setup';renderPage()},switchMode,profile(){editBoxer();if(!boxing())for(const k of ['stance','focus'])modal.querySelector('[name='+k+']').closest('label').hidden=true},
  search(q){filter.q=q;results()},filters(el){filter.cat=el.children[0].value;filter.lv=el.children[1].value;results()},

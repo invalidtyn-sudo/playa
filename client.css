@@ -47,3 +47,32 @@ body.athleteMode{color-scheme:dark;--bg:#101113;--ink:#fafafa;--sub:#b5b8bd;--li
 .athleteMode .pt .ptPlayer p{font-size:17px}
 .athleteMode .pt progress::-webkit-progress-value{background:var(--mint)}
 .athleteMode .pt progress::-webkit-progress-bar{background:var(--line);border-radius:10px}
+.pt .ovHead h2,.pt:has(.ovTrack)>h2{font:750 21px Inter,sans-serif;text-transform:none;letter-spacing:-.6px}
+.ovHead p{font-size:14px;margin-top:5px}
+.ovTrack{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 13% 10px 0}
+.ovTrack::-webkit-scrollbar{display:none}
+.athleteMode .pt .ovTrack .ovCard{display:block;flex:0 0 96%;min-width:0;padding:0;text-align:left;background:none;scroll-snap-align:start;align-self:start}
+.ovPhoto{display:block;aspect-ratio:1;background-image:url(overview.png);background-size:302% 203%;border-radius:50% 50% 18px 18px}
+.ovInfo{display:grid;gap:6px;position:relative;margin:-18% 7px 0;padding:16px;background:#222427;border-radius:24px;border:1px solid #ffffff16;box-shadow:0 6px 10px #0003}
+.ovInfo strong{font:800 clamp(18px,5vw,23px) Inter,sans-serif;letter-spacing:-.6px}
+.ovInfo small{font-weight:500;font-size:14px}
+.ovAction{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px}
+.ovAction b{border-radius:32px;white-space:nowrap;background:var(--mint);color:#111;padding:14px 17px;font-size:15px}
+.ovDots{display:flex;justify-content:center;gap:6px;margin:-5px 0 6px}
+.ovDots i{height:6px;width:6px;border-radius:5px;background:#525659;transition:width .2s}
+.ovDots .current{width:20px;background:var(--mint)}
+.ovGear{display:flex;align-items:start}
+.athleteMode .pt .ovGear button{display:grid;justify-items:center;gap:8px;flex:1;background:none;padding:2px;font-size:12px}
+.ovGear span{width:clamp(50px,15vw,70px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#373c40,#1e2023);color:var(--mint)}
+.ovGear svg{width:52%;height:52%}
+.ovSet{border-radius:22px;background:var(--card);padding:0 12px}
+.athleteMode .pt .ovSet button{background:none;padding:12px 4px;margin:0}
+.ovSet button+button{border-top:1px solid var(--line);border-radius:0}
+.ovSet button>small{display:block;margin-top:4px}
+.athleteMode .pt :is(.ovTrack,.ovGear,.ovSet) button{background:transparent!important}
+.athleteMode .pt .ovGear button{font-size:12px!important}
+.ovTrack:after{content:'';flex:0 0 calc(4% - 14px)}
+.ovTrack{padding-right:0}
+.athleteMode .pt .ovTrack .ovCard{flex-basis:84%}
+.ovTrack:after{flex-basis:calc(16% - 14px)}
+.ovCard:focus-visible{outline-offset:-3px}
