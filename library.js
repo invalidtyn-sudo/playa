@@ -21,28 +21,29 @@ const importedRounds=[
 ["bx_combo_021",3,"Джеб і двійка|90 с роботи. Джеб, пауза в стійці, два прямих. Спокійно зміни позицію. Далі 30 с відпочинку."],
 ["bx_end_021",4,"Одиночні й рух|Двічі повтори 10 с легких швидких одиночних ударів у повітря та 50 с спокійного руху в стійці."]
 ]
-function openDrills(){
+function openDrills({mode='boxing'}={}){
  const {categories,level_groups,equipment_catalog}=boxingLibrary
  const label=(list,id)=>list.find(x=>x.id===id)?.title_uk||id
  const formats={solo:'Самостійно',pair_noncontact:'У парі без контакту',coach_controlled_contact:'Контакт під наглядом тренера',coach_pads:'Лапи з тренером',solo_equipment:'З інвентарем',coach_strength:'Силова з тренером'}
  const short=['База','Робота ніг','Удари','Захист','Комбінації','Координація','Швидкість','Сила','Потужність','Розминка','Витривалість','Заминка','Тактика','Снаряди','У парі']
- const names=Object.fromEntries(categories.map((c,i)=>[c.id,short[i]]))
+ const names=Object.fromEntries(categories.map((c,i)=>[c.id,short[i]||c.title_uk||c.title_ru]))
  const original=drillGroups.flatMap((group,i)=>group.slice(0,8).map((tip,j)=>{
   const [title_ru,instructions_ru]=tip.split('|')
   return {...drillGuides[title_ru],title_ru,instructions_ru,uk:true,primary_category:['basis','foot','def','combo','end'][i],level_group:j<5?'beginner':'advanced',equipment:[],training_mode:'solo',prerequisites_ru:[]}
  }))
  const items=[...boxingLibrary.exercises,...original]
+ const permitted=a=>mode==='all'||(a.training_domains||['boxing']).includes(mode)
  const normal=s=>s.toLowerCase().replace(/[’'ʼ]/g,'').replace(/ё/g,'е').replace(/і/g,'и').replace(/вправ/g,'упражнен').replace(/захист/g,'защит').replace(/стийк/g,'стойк').replace(/крок/g,'шаг').replace(/ухил/g,'уклон').replace(/стриб/g,'прыж').replace(/присид/g,'присед').replace(/плече/g,'плеч')
- const equipment=a=>a.equipment.map(k=>label(equipment_catalog,k)).join(', ')
+ const equipment=a=>[...a.equipment.map(k=>label(equipment_catalog,k)),...(a.equipment_any_of?.length?[a.equipment_any_of.map(k=>label(equipment_catalog,k)).join(' або ')]:[])].join(', ')
  const level=a=>a.level_group==='foundation'?'Для всіх':label(level_groups,a.level_group)
- const search=items.map(a=>normal([a.title_ru,a.alias,a.setup,...a.route,a.instructions_ru,a.goal_ru,names[a.primary_category],label(categories,a.primary_category),equipment(a),...a.equipment.map(k=>equipment_catalog.find(e=>e.id===k)?.title_ru)].join(' ')))
+ const search=items.map(a=>normal([a.title_ru,a.alias,a.setup,...(a.route||[]),a.instructions_ru,a.goal_ru,names[a.primary_category],label(categories,a.primary_category),equipment(a),...a.equipment.map(k=>equipment_catalog.find(e=>e.id===k)?.title_ru)].join(' ')))
  const options=(list,first)=>'<option value="">'+first+'</option>'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(names[x.id]||x.title_uk)+'</option>').join('')
  const svg=icon
  const play='M6 4l13 8-13 8Z',arrow='M9 5l7 7-7 7',back='M15 5l-7 7 7 7'
  const close='<button class="libIcon" aria-label="Закрити" onclick="modal.close()">'+svg('M6 6l12 12M6 18L18 6','Закрити')+'</button>'
  show('<div class="lib"><section id="libBrowse"><div class="libTop"><h2>Бібліотека вправ</h2>'+close+'</div>'+
  '<div class="libFind">'+svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6','Пошук')+'<input type="search" placeholder="Назва, рух або інвентар" aria-label="Пошук вправ"></div>'+
- '<div class="libFilter"><select aria-label="Категорія" id="libGroup">'+options(categories,'Усі категорії')+'</select><select aria-label="Рівень">'+options(level_groups,'Усі рівні')+'</select></div>'+
+ '<div class="libFilter"><select aria-label="Категорія" id="libGroup">'+options(categories.filter(c=>items.some(a=>permitted(a)&&a.primary_category===c.id)),'Усі категорії')+'</select><select aria-label="Рівень">'+options(level_groups,'Усі рівні')+'</select></div>'+
  '<div class="libPills"><button aria-pressed="false">Без інвентарю</button><button aria-pressed="false">'+svg(play,'Відео')+'З відео</button></div>'+
  '<div class="libHead"><span role="status"></span><button>Скинути</button></div><div id="libRows"></div></section><section id="libDetail" hidden></section></div>')
  const get=s=>modal.querySelector(s),browse=get('#libBrowse'),detail=get('#libDetail'),rows=get('#libRows'),query=get('input')
@@ -58,7 +59,7 @@ function openDrills(){
   const terms=normal(query.value.trim()).split(/\s+/)
   const ids=items.map((a,i)=>i).filter(i=>{
    const a=items[i]
-   return (!category.value||category.value===a.primary_category)&&(!skill.value||skill.value===a.level_group)&&(!active(0)||!a.equipment.length)&&(!active(1)||a.video_refs?.length)&&terms.every(t=>search[i].includes(t))
+   return permitted(a)&&(!category.value||category.value===a.primary_category)&&(!skill.value||skill.value===a.level_group)&&(!active(0)||!a.equipment.length)&&(!active(1)||a.video_refs?.length)&&terms.every(t=>search[i].includes(t))
   })
   const phrase=normal(query.value.trim())
   if(phrase){
@@ -83,7 +84,10 @@ function openDrills(){
   const a=items[target.dataset.id],d=a.default_dose,scroll=modal.scrollTop
   const block=(title,body)=>body?'<article><strong>'+title+'</strong>'+body+'</article>':''
   const para=s=>s?'<p lang="'+(a.uk?'uk':'ru')+'">'+esc(s)+'</p>':''
-  const steps=a.route
+  const steps=a.route?.length?a.route:[a.instructions_ru].filter(Boolean)
+  const sources=(a.source_ids||[]).map(id=>boxingLibrary.sources.find(s=>s.id===id)).filter(s=>typeof s?.url==='string'&&s.url.startsWith('https://'))
+  const sourceLinks=sources.length?'<details><summary>Джерела та перевірка</summary><p>Редакційна інструкція. Посилання на матеріал не є підтвердженням точної відеодемонстрації.</p>'+sources.map(s=>'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.title)+'</a></p>').join('')+'</details>':''
+
   const videos=(a.video_refs||[]).map(v=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'">'+svg(play,'Відео')+'YouTube · '+(Number.isInteger(v.start_seconds)?Math.floor(v.start_seconds/60)+':'+String(v.start_seconds%60).padStart(2,'0'):'повне відео')+' ↗</a>'+(!v.video_frames_reviewed?'<small>Відеоджерело · Опис вправи адаптовано</small>':'')).join('')
   browse.hidden=true;detail.hidden=false
   detail.innerHTML='<div class="libTop"><button class="libBack">'+svg(back,'Назад')+'Вправи</button>'+close+'</div>'+
@@ -93,9 +97,9 @@ function openDrills(){
    ((a.requires_coach||a.contact_policy==='coach_controlled')?block('Перед початком',para(a.safety_ru)):'')+ (a.setup?block('Вихідне положення',drillMap(a)+para(a.setup)):'')+block('Як виконувати','<ol lang="'+(a.uk?'uk':'ru')+'">'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+para(a.repeat))+
    block('Самоперевірка',para(a.checkpoint)+para(a.quality_and_errors_ru))+(!a.requires_coach&&a.contact_policy!=='coach_controlled'?block('Безпека',para(a.safety_ru)):'')+
    
-   (a.prerequisites_ru.length?'<details><summary>Що потрібно вміти</summary>'+a.prerequisites_ru.map(para).join('')+'</details>':'')+(a.regression_ru?'<details><summary>Як спростити вправу</summary>'+para(a.regression_ru)+'</details>':'')+
-   (a.progression_ru?'<details><summary>Як ускладнити вправу</summary>'+para(a.progression_ru)+'</details>':'')
-  mountSteps(detail,a)
+   (a.prerequisites_ru?.length?'<details><summary>Що потрібно вміти</summary>'+a.prerequisites_ru.map(para).join('')+'</details>':'')+(a.regression_ru?'<details><summary>Як спростити вправу</summary>'+para(a.regression_ru)+'</details>':'')+
+   (a.progression_ru?'<details><summary>Як ускладнити вправу</summary>'+para(a.progression_ru)+'</details>':'')+sourceLinks
+  if(a.route?.length>1)mountSteps(detail,a)
   modal.scrollTop=0
   returnTo=()=>{detail.hidden=true;detail.innerHTML='';browse.hidden=false;target.focus({preventScroll:true});modal.scrollTop=scroll}
   get('.libBack').onclick=returnTo
