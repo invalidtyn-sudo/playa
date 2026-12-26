@@ -206,7 +206,8 @@ const athlete=(()=>{
    return '<button class="ovCard" onclick="athlete.preview('+i+')"><span class="ovPhoto" style="background-position:'+['0.2%','50%','99.8%'][photo%3]+' '+(photo<3?'0%':'97%')+'"></span><span class="ovInfo"><strong>'+plan.title+'</strong><small>'+grade[p.level]+' · '+plan.items.length+' вправ</small><span class="ovAction"><span>'+period(plan)+'</span><b>Почати →</b></span></span></button>'
   }).join('')
   const gear=gearOptions().filter(([k])=>catalog().some(x=>withGear(x,k)))
-  return '<div class="ovHead"><h2>Для тебе</h2><p>'+goals[p.goal]+' · '+p.days.length+' дн. на тиждень</p></div>'+
+  const arrows=ids.length>1?'<div class="ovArrows">'+[-1,1].map(n=>'<button type="button" aria-label="'+(n<0?'Попереднє тренування':'Наступне тренування')+'" onclick="athlete.slide('+n+')">'+icon(n<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6','')+'</button>').join('')+'</div>':''
+  return '<div class="ovHead"><h2>Для тебе</h2>'+arrows+'<p>'+goals[p.goal]+' · '+p.days.length+' дн. на тиждень</p></div>'+
    (slides?'<div class="ovTrack" onscroll="athlete.dots(this)">'+slides+'</div><div class="ovDots">'+ids.map((_,i)=>'<i></i>').join('')+'</div>':none)+
    '<h2>Інвентар</h2><div class="ovGear">'+gear.map(([k,t,g])=>b('<span>'+icon(gearPaths[g],t)+'</span>'+t,"browse('"+k+"')")).join('')+'</div>'+
    b(row('Бібліотека вправ','Показати все ›'),'browse()','ptLink')+
@@ -215,8 +216,18 @@ const athlete=(()=>{
  function browse(k){
   filter={free:k===''};browseGear=k||'';screen='catalog';renderPage();scrollTo(0,0)
  }
+ function slide(n){
+  const el=$('.ovTrack')
+  const step=el.children[1].offsetLeft-el.children[0].offsetLeft
+  el.scrollTo({left:(Math.round(el.scrollLeft/step)+n)*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
  function dots(el){
   const i=Math.round(el.scrollLeft/(el.children[1]?.offsetLeft-el.children[0].offsetLeft||1))
+  const controls=el.previousElementSibling.querySelector('.ovArrows')
+  if(controls){
+   controls.firstElementChild.disabled=i===0
+   controls.lastElementChild.disabled=i===el.children.length-1
+  }
   Array.from(el.nextElementSibling.children).forEach((d,j)=>d.classList.toggle('current',j===i))
  }
  function catalogue(){
@@ -362,7 +373,7 @@ const athlete=(()=>{
  setInterval(()=>{if(run?.since){run.ms=elapsed();run.since=Date.now();save()}},5000)
  document.addEventListener('visibilitychange',()=>{if(document.hidden){suspend();if(athleteMode&&run)renderPage()}})
  window.addEventListener('DOMContentLoaded',()=>{if(run){if(run.since){run.since=null;save()}screen='live';switchRole(true)}})
- return {browse,dots,renderPage,go,configure,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
+ return {browse,dots,slide,renderPage,go,configure,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
  clearGear(){document.querySelectorAll('[name=gear]').forEach(e=>e.checked=false)},
  setup(){if(run)return resumeView();screen='setup';renderPage()},switchMode,profile(){editBoxer();if(!boxing())for(const k of ['stance','focus'])modal.querySelector('[name='+k+']').closest('label').hidden=true},
  search(q){filter.q=q;results()},filters(el){filter.cat=el.children[0].value;filter.lv=el.children[1].value;results()},
