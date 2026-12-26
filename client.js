@@ -139,11 +139,14 @@ const athlete=(()=>{
  }
  function home(){
   const i=p.days.indexOf(weekday(today())),dir=direction(Math.max(i,0)),id=pick(dir)
-  const rest=(i<0||last()?.day===today()||last()?.effort===2&&last()?.day===add(today(),-1))
-  const d=build(id)
-  return week()+'<section class="ptHero"><small>'+sports[dir]+' / '+grade[p.level]+'</small><h1>'+(rest?'Час відновитись':d.title)+'</h1><p>'+(rest?'Сьогодні можна відпочити.':d.items.length?period(d)+' · '+tasks(d).length+' підходів':'Немає сумісних вправ. Зміни напрям або параметри.')+'</p>'+
-  b(rest&&!boxing()?'Легке відновлення':'Переглянути план','preview('+(rest&&!boxing()?14:id)+')','ptMain')+'</section>'+
-  (rest&&!boxing()?b('Тренуватися · '+d.title,'preview('+id+')','ptLink'):'')+
+  const recent=last(),easy=recent?.day===today()||recent?.effort===2&&recent.day===add(today(),-1)
+  const options=boxing()?[id,7,8,25]:[id,0,2,6,14]
+  if(easy)options.unshift(boxing()?25:14)
+  const chosen=options.find(k=>build(k).items.length)
+  const d=chosen===undefined?null:build(chosen)
+  const photo=boxing()?'<span class="ovPhoto" aria-hidden="true"></span>':cover(({5:5,6:6,12:1,13:8,14:8})[chosen]??0)
+  return week()+'<section class="ptHero"><div class="ptArt">'+photo+'</div><small>Для тебе · '+grade[p.level]+'</small><h1>'+(d?d.title:'Підбір заняття')+'</h1><p>'+(d?period(d)+' · '+tasks(d).length+' підходів':'Перевір інвентар та обмеження')+'</p>'+
+  (d?b('Переглянути →','preview('+chosen+')','ptMain'):b('До профілю','go(4)','ptMain'))+'</section>'+
   '<h3>Швидкий старт</h3><div class="ptGrid">'+(boxing()?boxingPrograms.map(i=>b(programs[i],'preview('+i+')')):sports.slice(1).map((t,i)=>b(t,'preview('+pick(i+1)+')'))).join('')+'</div>'
  }
  function training(){
@@ -163,6 +166,60 @@ const athlete=(()=>{
  band:'M5 17C-3 5 14-1 19 7c4 7-9 19-13 10s7-14 10-8c2 4-4 9-6 6'
  }
  const withGear=(x,k)=>k?x.equipment.includes(k)||x.equipment_any_of?.includes(k):freeGear(x)
+ // The photo sheet uses the approved mockup's image regions, independent of text size.
+ const frames=[[22,282,240,260],[279,282,240,260],[22,854,240,260],[279,854,240,260],...[354,528,701,875,1049].map(y=>[600,y,132,132])]
+ function cover(i){
+  const [x,y,w,h]=frames[i]
+  return '<span aria-hidden="true" class="ovCover" style="aspect-ratio:'+w+'/'+h+';background-size:'+112200/w+'% '+140200/h+'%;background-position:'+100*x/(1122-w)+'% '+100*y/(1402-h)+'%"></span>'
+ }
+ const collections=['Сила з власною вагою','Тонус із гумкою']
+ const courses=[[1,3],[2,4],[1,4],[2,3],[3,4]]
+ const courseLevel=['База','Початківець','Середній','Високий']
+ function collection(group){
+  const cards=courses.map(([level,count],i)=>b(cover(group*2+i%2)+'<span><strong>'+courseLevel[level]+'</strong>'+count+' рази на тиждень<small>8 тиж. · '+count*8+' заняття</small></span>','course('+group+','+i+')','ovPlan')).join('')
+  return '<section class="ovShelf"><h2>'+collections[group]+'</h2><div class="ptRow"><small>5 планів</small><div class="ovShift">'+[-1,1].map(n=>b(n<0?"‹":"›","slide("+n+",this.closest('section').querySelector('.ovPlans'))")).join("")+'</div><button aria-expanded="false" onclick="athlete.expandShelf(this)">Показати все ›</button></div><div class="ovPlans">'+cards+'</div></section>'
+ }
+ function expandShelf(el){
+  const open=el.parentElement.nextElementSibling.classList.toggle('expanded')
+  el.setAttribute('aria-expanded',open);el.textContent=open?'Згорнути':'Показати все ›'
+ }
+ let weekPlans=[]
+ function course(group,i,week=1){
+  const [level,count]=courses[i],ids=(group?[17,2,1,3]:[4,2,0,3]).slice(0,count)
+  const q={...p,gear:group?['resistance_band']:[],level:Math.min(level,p.level),goal:group?0:1,time:p.time}
+  weekPlans=[]
+  const days=ids.map((id,j)=>{
+   const d=build(id,q)
+   const band=d.items.some(it=>neededGear(lookup[it.key]).includes('resistance_band'))
+   if(!d.items.length||group&&id===17&&!band)return '<p>'+programs[id]+' · немає сумісних вправ за твоїми налаштуваннями</p>'
+   return b('Заняття '+((week-1)*count+j+1)+' · '+programs[id]+'<br><small>'+period(d)+(band?' · Гумка':' · Власна вага')+'</small>','courseDay('+(weekPlans.push({...d,title:collections[group]+' · '+((week-1)*count+j+1)+' · '+d.title})-1)+')','ptLink')
+  }).join('')
+  show('<div class="row"><h2>'+collections[group]+'</h2>'+closeBtn()+'</div><p>'+courseLevel[level]+' · '+count+' рази на тиждень · 8 тижнів</p>'+(level>p.level?'<p>Навантаження адаптовано до твого рівня: '+grade[p.level]+'.</p>':'')+'<p>Повторюй цей розклад щотижня. Вправи залежать від історії занять.</p><label>Тиждень<select onchange="athlete.course('+group+','+i+',+this.value)">'+Array.from({length:8},(_,k)=>'<option '+(week===k+1?'selected':'')+'>'+(k+1)+'</option>').join('')+'</select></label>'+days)
+ }
+ const quickGroups=['Усе тіло','Прес','Ноги','Руки']
+ const quickIds=[[4,5,6,12,0],[3,3,3],[2,19,2],[18,1,18]]
+ const quickNames=['Сила всього тіла','Витривалість','Тонус і баланс','Калістеніка','Усе тіло']
+ let quickPlans=[]
+ function quickList(g){
+  quickPlans=[]
+  const rows=quickIds[g].map((id,i)=>{
+   const d=build(id,{...p,gear:[],time:i+1,goal:id===4?1:id===5?3:0})
+   if(!d.items.length||quickPlans.some(prev=>JSON.stringify(prev.items)===JSON.stringify(d.items)))return ''
+   if(!g)d.title=quickNames[i]
+   const n=d.items.length,index=quickPlans.push(d)-1
+   return b(cover(4+i)+'<span><strong>'+d.title+'</strong><small>'+icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2','')+period(d)+' · '+n+(n<5?' вправи':' вправ')+'</small></span><i aria-hidden="true">▶</i>','quickPreview('+index+')','ovWorkout')
+  }).join('')
+  return rows||none
+ }
+ function quickFilter(el,g){
+  for(const button of el.parentElement.children)button.setAttribute('aria-pressed',button===el)
+  $('#ovQuick').innerHTML=quickList(g)
+ }
+ function quickPreview(i){plan=structuredClone(quickPlans[i]);edit()}
+ function fitnessOverview(){
+  return collections.map((_,i)=>collection(i)).join('')+'<section class="ovShelf"><h2>Швидке тренування</h2><p>Власна вага</p><div class="ovFilters">'+quickGroups.map((t,i)=>'<button aria-pressed="'+(i===0)+'" onclick="athlete.quickFilter(this,'+i+')">'+t+'</button>').join('')+'</div><div id="ovQuick">'+quickList(0)+'</div></section>'
+ }
+
  function overview(){
   if(screen==='catalog')return b('‹ До огляду','go(2)','ptLink')+(browseGear?'<h3>'+esc(equip[browseGear])+'</h3>':'')+catalogue()
   const first=pick(direction(0))
@@ -175,13 +232,12 @@ const athlete=(()=>{
   const arrows=ids.length>1?'<div class="ovArrows">'+[-1,1].map(n=>'<button type="button" aria-label="'+(n<0?'Попереднє тренування':'Наступне тренування')+'" onclick="athlete.slide('+n+')">'+icon(n<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6','')+'</button>').join('')+'</div>':''
   return '<div class="ovHead"><h2>Для тебе</h2>'+arrows+'<p>'+goals[p.goal]+' · '+p.days.length+' дн. на тиждень</p></div>'+
    (slides?'<div class="ovTrack" onscroll="athlete.dots(this)">'+slides+'</div><div class="ovDots">'+ids.map((_,i)=>'<i></i>').join('')+'</div>':none)+
-   '<h2>Інвентар</h2><div class="ovGear">'+gear.map(([k,t,g])=>b('<span>'+icon(gearPaths[g],t)+'</span>'+t,"browse('"+k+"')")).join('')+'</div>'
+   '<h2>Інвентар</h2><div class="ovGear">'+gear.map(([k,t,g])=>b('<span>'+icon(gearPaths[g],t)+'</span>'+t,"browse('"+k+"')")).join('')+'</div>'+(boxing()?'':fitnessOverview())
  }
  function browse(k){
   filter={free:k===''};browseGear=k||'';screen='catalog';renderPage();scrollTo(0,0)
  }
- function slide(n){
-  const el=$('.ovTrack')
+ function slide(n,el=$('.ovTrack')){
   const step=el.children[1].offsetLeft-el.children[0].offsetLeft
   el.scrollTo({left:(Math.round(el.scrollLeft/step)+n)*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  }
@@ -356,7 +412,7 @@ const athlete=(()=>{
  setInterval(()=>{if(run?.since){run.ms=elapsed();run.since=Date.now();save()}},5000)
  document.addEventListener('visibilitychange',()=>{if(document.hidden){suspend();if(athleteMode&&run)renderPage()}})
  window.addEventListener('DOMContentLoaded',()=>{if(run){if(run.since){run.since=null;save()}screen='live';switchRole(true)}})
- return {browse,dots,slide,renderPage,go,configure,generator,generate,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
+ return {browse,dots,slide,renderPage,expandShelf,course,courseDay(i){plan=structuredClone(weekPlans[i]);edit()},quickPreview,quickFilter,go,configure,generator,generate,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
  clearGear(){document.querySelectorAll('[name=gear]').forEach(e=>e.checked=false)},
  setup(){if(run)return resumeView();screen='setup';renderPage()},switchMode,profile(){editBoxer();if(!boxing())for(const k of ['stance','focus'])modal.querySelector('[name='+k+']').closest('label').hidden=true},
  search(q){filter.q=q;results()},filters(el){filter.cat=el.children[0].value;filter.lv=el.children[1].value;results()},

@@ -85,3 +85,50 @@ body.athleteMode{color-scheme:dark;--bg:#101113;--ink:#fafafa;--sub:#b5b8bd;--li
  .ovArrows button:disabled{opacity:.32;cursor:default}
  .athleteMode .pt .ovArrows button:hover:enabled{background:var(--mint);color:var(--bg)}
 }
+
+.ovShelf{margin-top:12px;min-width:0}
+.athleteMode #app .pt .ovShelf h2{font:800 21px/1.25 Inter,sans-serif!important;font-style:normal!important;text-transform:none;letter-spacing:-.7px}
+.athleteMode #app .pt .ovShelf .ptRow button{background:none;color:var(--mint);padding:0;font-size:14px}
+.ovPlans,.ovFilters{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--soft) transparent}
+.ovPlans.expanded{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.athleteMode #app .pt .ovShelf :is(.ovPlan,.ovWorkout){min-width:0;background:var(--card);text-align:left;padding:0;overflow:hidden;border-radius:18px;font:500 clamp(11px,3.25vw,13px)/1.4 Inter,sans-serif}
+.ovPlan{display:block;flex:0 0 44%;scroll-snap-align:start}
+.ovCover{display:block;width:100%;background-image:url(overview-fitness.png);background-repeat:no-repeat}
+.ovPlan>span+span{display:grid;padding:12px 9px;gap:3px}
+.ovShelf strong{font-size:clamp(14px,4vw,17px);font-weight:760}
+.ovShelf small{font-size:clamp(11px,3.1vw,13px)}
+.ovShelf p{margin-top:5px;font-size:14px}
+.ovFilters{margin:14px 0;gap:6px}
+.athleteMode #app .pt .ovFilters button{flex:1 0 auto;border-radius:30px;padding:0 12px;min-height:44px;font-size:14px;scroll-snap-align:start}
+.athleteMode #app .pt .ovFilters button[aria-pressed=true]{color:#101610;background:var(--mint)}
+#ovQuick{display:grid;gap:10px}
+.athleteMode #app .pt .ovShelf .ovWorkout{display:grid;grid-template-columns:22% 1fr auto;align-items:center;gap:12px;padding:9px 14px 9px 9px;width:100%}
+.ovWorkout .ovCover{border-radius:13px}
+.ovWorkout small{display:flex;align-items:center;gap:5px;margin-top:5px}
+.ovWorkout svg{width:14px;height:14px}
+.ovWorkout i{display:grid;place-items:center;border-radius:50%;width:34px;height:34px;color:var(--mint);background:#33412c;font-style:normal}
+.ovShelf button:focus-visible{outline-offset:-3px}
+@media(pointer:fine){.ovPlans{padding-bottom:8px;scrollbar-width:auto}}
+
+.ovShift{display:none}
+@media(pointer:fine) and (min-width:500px){
+ .ovShift{display:flex;gap:12px}
+ .ovShift button{width:38px}
+ .ovShelf:has(.expanded) .ovShift{display:none}
+}
+
+.ptHero{position:relative;isolation:isolate;overflow:hidden;justify-items:start;gap:12px;padding:22px 18px;background:#171d18}
+.ptArt{position:absolute;inset:0 0 0 36%;z-index:-2;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.ptArt span{position:absolute;top:0;transform-origin:50% 0;width:100%;min-width:235px;border-radius:0}
+.ptArt .ovPhoto{background-position:.2% 0}
+.ptHero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 12% 110%,#93ff4936,transparent 60%),linear-gradient(90deg,#101512 5%,#101512bb 43%,transparent 85%)}
+.ptHero h1{max-width:72%;font-size:clamp(21px,6vw,32px);line-height:1.1;text-shadow:0 2px 9px #0009}
+.ptHero small{font-size:11px;text-shadow:0 1px 4px #101512}
+.ptHero p{font-size:13px;color:#eee}
+.athleteMode #app .ptHero button.ptMain{width:auto;min-height:44px;border-radius:24px;padding:0 18px;font-size:14px;margin-top:5px}
+@media(prefers-reduced-motion:no-preference){
+ .ptArt span{animation:ptZoom 10s ease-in-out infinite alternate}
+ .ptHero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#cdffad24,transparent 62%);animation:ptGlow 7s ease-in-out infinite}
+ @keyframes ptZoom{to{transform:scale(1.09)}}
+ @keyframes ptGlow{0%{transform:translateX(-110%)}55%,100%{transform:translateX(110%)}}
+}
