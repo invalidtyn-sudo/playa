@@ -59,7 +59,7 @@ function openDrills({mode='boxing'}={}){
   const terms=normal(query.value.trim()).split(/\s+/)
   const ids=items.map((a,i)=>i).filter(i=>{
    const a=items[i]
-   return permitted(a)&&(!category.value||category.value===a.primary_category)&&(!skill.value||skill.value===a.level_group)&&(!active(0)||!a.equipment.length)&&(!active(1)||a.video_refs?.length)&&terms.every(t=>search[i].includes(t))
+   return permitted(a)&&(!category.value||category.value===a.primary_category)&&(!skill.value||skill.value===a.level_group)&&(!active(0)||!a.equipment.length)&&(!active(1)||a.video_refs?.length||exerciseMedia.available(a))&&terms.every(t=>search[i].includes(t))
   })
   const phrase=normal(query.value.trim())
   if(phrase){
@@ -70,7 +70,7 @@ function openDrills({mode='boxing'}={}){
   get('.libHead span').textContent='Вправи · '+ids.length
   rows.innerHTML=ids.map(i=>{
    const a=items[i]
-   return '<button data-id="'+i+'"><span><small>'+esc(names[a.primary_category])+' · '+esc(level(a))+'</small><b lang="'+(a.uk?'uk':'ru')+'">'+esc(a.title_ru)+'</b><span>'+esc(dose(a))+' · '+esc(a.requires_coach?'З тренером':formats[a.training_mode])+'</span></span>'+(a.video_refs?.length?svg(play,'Є відео'):'')+svg(arrow,'Відкрити')+'</button>'
+   return '<button data-id="'+i+'"><span><small>'+esc(names[a.primary_category])+' · '+esc(level(a))+'</small><b lang="'+(a.uk?'uk':'ru')+'">'+esc(a.title_ru)+'</b><span>'+esc(dose(a))+' · '+esc(a.requires_coach?'З тренером':formats[a.training_mode])+'</span></span>'+(a.video_refs?.length||exerciseMedia.available(a)?svg(play,'Є відео'):'')+svg(arrow,'Відкрити')+'</button>'
   }).join('')||'<p>Вправ не знайдено. Зміни запит або скинь фільтри.</p>'
   modal.scrollTop=0
  }
@@ -91,7 +91,7 @@ function openDrills({mode='boxing'}={}){
   const videos=(a.video_refs||[]).map(v=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'">'+svg(play,'Відео')+'YouTube · '+(Number.isInteger(v.start_seconds)?Math.floor(v.start_seconds/60)+':'+String(v.start_seconds%60).padStart(2,'0'):'повне відео')+' ↗</a>'+(!v.video_frames_reviewed?'<small>Відеоджерело · Опис вправи адаптовано</small>':'')).join('')
   browse.hidden=true;detail.hidden=false
   detail.innerHTML='<div class="libTop"><button class="libBack">'+svg(back,'Назад')+'Вправи</button>'+close+'</div>'+
-   '<small>'+esc(names[a.primary_category])+' · '+esc(level(a))+'</small><h3 lang="'+(a.uk?'uk':'ru')+'">'+esc(a.title_ru)+'</h3>'+para(a.goal_ru)+
+   '<small>'+esc(names[a.primary_category])+' · '+esc(level(a))+'</small><h3 lang="'+(a.uk?'uk':'ru')+'">'+esc(a.title_ru)+'</h3>'+(exerciseMedia.available(a)?'<div class="exercise-demo">'+exerciseMedia.markup(a)+'</div>':'')+para(a.goal_ru)+
    '<div class="libDose"><div>Стартовий приклад<b>'+esc(dose(a))+'</b></div><div>Відпочинок<b>'+(d?(d.sets>1?d.rest_between_sets_seconds+' с':'—'):'1 хв')+'</b></div></div>'+
    '<p>'+esc(a.requires_coach&&a.training_mode==='solo'?'Тільки з тренером':formats[a.training_mode]+(a.requires_coach&&!formats[a.training_mode].includes('тренер')?' · Тільки з тренером':''))+'<br>'+esc(equipment(a)||'Без інвентарю')+'</p>'+videos+
    ((a.requires_coach||a.contact_policy==='coach_controlled')?block('Перед початком',para(a.safety_ru)):'')+ (a.setup?block('Вихідне положення',drillMap(a)+para(a.setup)):'')+block('Як виконувати','<ol lang="'+(a.uk?'uk':'ru')+'">'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+para(a.repeat))+

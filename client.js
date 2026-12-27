@@ -201,18 +201,121 @@ const athlete=(()=>{
   const open=el.parentElement.nextElementSibling.classList.toggle('expanded')
   el.setAttribute('aria-expanded',open);el.textContent=open?'Згорнути':'Показати все ›'
  }
- let weekPlans=[]
- function course(group,i,week=1){
-  const [level,count]=courses[i],ids=(group?[17,2,1,3]:[4,2,0,3]).slice(0,count)
-  const q={...p,gear:group?['resistance_band']:[],level:Math.min(level,p.level),goal:group?0:1,time:p.time}
-  weekPlans=[]
-  const days=ids.map((id,j)=>{
-   const d=build(id,q)
+ // Course pages are a dedicated journey inside the existing Overview; no shelf or global layout changes.
+ const courseIcons={
+  clock:'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',
+  list:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',
+  lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2',
+  tick:'M5 12l4 4L19 6',arrow:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',
+  push:'M2 18h20M3 15l13-6 3 6M20 5a2 2 0 1 0 .1 0',
+  legs:'M4 20h7l-4-8h9l-3-8M6 7h14',
+  core:'M4 19h16M5 15l5 2 4-8 6 1',
+  pull:'M4 4h16M12 8a2 2 0 1 0 .01 0M6 5l3 8 3 1 3-1 3-8M12 14v6',
+  cardio:'M4 21l6-8 4 1 4 7M7 10l5-5 5 5 5-1M12 5v8',
+  mob:'M12 3a2 2 0 1 0 .01 0M3 8l9 2 9-2M12 10v5l-6 6m6-6 6 6'
+ }
+ const courseIcon=(k,t='')=>icon(courseIcons[k]||courseIcons.mob,t)
+ const courseThumb=x=>'<span class="course-thumb" aria-hidden="true">'+courseIcon(x?.fitness_subcategory||({2:'legs',3:'push',5:'core',0:'cardio'})[x?.j]||'mob')+'</span>'
+ const courseInfo=(d)=>d?.items?.length?'<span>'+courseIcon('clock')+period(d)+'</span><span>'+courseIcon('list')+d.items.length+' впр.</span>':'<span>Потрібно змінити налаштування</span>'
+ function courseShell(title,action,body,kind=''){
+  show('<div class="course-view course-screen '+kind+'"><div class="course-shell"><header class="course-header">'+b(courseIcon('back','Назад'),action,'course-back')+'<h2 tabindex="-1">'+esc(title)+'</h2></header>'+body+'</div></div>')
+  if(!modal.hasAttribute('data-course-dialog')){modal.setAttribute('data-course-dialog','');modal.addEventListener('close',()=>{modal.removeAttribute('data-course-dialog');modal.removeAttribute('aria-label')},{once:true})}
+  modal.setAttribute('aria-label',title);modal.querySelector('.course-header h2')?.focus({preventScroll:true})
+ }
+ const courseTitle=g=>g?'Фітнес із гумкою':'Власна вага'
+ const courseLabel=(g,i)=>collections[g]+' · '+courseLevel[courses[i][0]]
+ let courseModel=null
+ function courseData(group,i){
+  const [level,count]=courses[i],id=courseProgress.courseId(group,level,count),status=courseProgress.status(state.history,id,count)
+  const ids=(group?[17,2,1,3]:[4,2,0,3]).slice(0,count)
+  const plans=new Map()
+  function getPlan(day){
+   if(plans.has(day))return plans.get(day)
+   const slot=(day-1)%count,program=ids[slot]
+   // Preserve v53 course load/time choices; the selected profile is the cap.
+   const q={...p,gear:group?['resistance_band']:[],level:Math.min(level,p.level),goal:group?0:1,time:p.time}
+   const d=build(program,q)
    const band=d.items.some(it=>neededGear(lookup[it.key]).includes('resistance_band'))
-   if(!d.items.length||group&&id===17&&!band)return '<p>'+programs[id]+' · немає сумісних вправ за твоїми налаштуваннями</p>'
-   return b('Заняття '+((week-1)*count+j+1)+' · '+programs[id]+'<br><small>'+period(d)+(band?' · Гумка':' · Власна вага')+'</small>','courseDay('+(weekPlans.push({...d,title:collections[group]+' · '+((week-1)*count+j+1)+' · '+d.title})-1)+')','ptLink')
+   if(group&&program===17&&!band){d.items=[];d.notes=[...(d.notes||[]),'Немає сумісної вправи з гумкою для цього дня. Перевір рівень і обмеження.']}
+   d.title=collections[group]+' · День '+day+' · '+programs[program]
+   d.course=courseProgress.marker(id,day)
+   d.courseFocus=programs[program]
+   plans.set(day,d)
+   return d
+  }
+  return {group,i,level,count,id,status,getPlan}
+ }
+ const rangeText=ds=>{
+  const mins=ds.filter(d=>d.items.length).map(d=>Math.max(1,Math.ceil(duration(d)/60)))
+  if(!mins.length)return 'немає сумісного плану'
+  const a=Math.min(...mins),z=Math.max(...mins)
+  return (a===z?a:a+'–'+z)+' хв'
+ }
+ function course(group,i,openWeek){
+  if(boxing()||!collections[group]||!courses[i])return
+  const m=courseModel=courseData(group,i),s=m.status
+  const day=s.nextDay??s.total,d=m.getPlan(day),finished=s.nextDay===null
+  let hero='<section class="course-hero"><div class="course-hero-image">'+cover(group*2+i%2)+'</div><div class="course-highlight"><span class="course-kicker">'+esc(courseLabel(group,i))+' · 8 тижнів</span>'+
+   '<h1>'+(finished?'Готово!':'День '+day)+'</h1><div class="course-meta">'+courseInfo(d)+'</div><p>'+esc(d.courseFocus)+'</p>'+
+   (finished?'<span class="course-chip course-chip--done">Курс завершено</span>':'<span class="course-chip">Наступне тренування</span>')+
+   b(finished?'Переглянути останній день':'Відкрити','courseDay('+day+')','course-cta')+'</div></section>'
+  let progress='<section class="course-progress"><div class="course-ring" role="progressbar" aria-label="Прогрес курсу" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.percent+'" style="--course-percent:'+s.percent+'%">'+s.percent+'%</div><div><strong>'+s.completed+' з '+s.total+' днів</strong><p>'+m.count+' тренування на тиждень · 8 тижнів</p><span class="course-chip course-chip--neutral">'+(group?'Потрібна гумка':'Без обладнання*')+'</span></div></section>'
+  const weeks=s.weeks.map(w=>{
+   const ds=w.days.map(x=>m.getPlan(x.day))
+   const rows=w.days.map((x,j)=>{
+    const d=ds[j],locked=x.status==='locked',done=x.status==='completed'
+    const badge=done?'<span class="course-chip course-chip--done">Завершено</span>':locked?'':'<span class="course-chip">Далі за планом</span>'
+    const label=locked?'Закрито до завершення попереднього дня':done?'Завершено':'Відкрити'
+    return '<button type="button" class="course-day course-day--'+(locked?'locked':done?'done':'current')+'" '+(locked?'disabled aria-disabled="true"':'onclick="athlete.courseDay('+x.day+')"')+' aria-label="'+esc('День '+x.day+' · '+d.courseFocus+' · '+label)+'">'+courseThumb(lookup[d.items[0]?.key])+'<span class="course-day-text"><strong>День '+x.day+'</strong>'+badge+'<small>'+esc(d.courseFocus)+'</small><small>'+esc(d.items.length?period(d)+' · '+d.items.length+' впр.':'Немає сумісного плану')+'</small></span><span class="course-state" aria-hidden="true">'+courseIcon(locked?'lock':done?'tick':'arrow')+'</span></button>'
+   }).join('')
+   return '<details class="course-week" '+(w.week===(openWeek??s.currentWeek)?'open':'')+'><summary class="course-week-head"><span class="course-week-num">'+w.week+'</span><span class="course-week-info"><strong>Тиждень '+w.week+'</strong><small>'+w.days.length+' тренування · '+rangeText(ds)+(w.completed?' · '+w.completed+' виконано':'')+'</small></span></summary><div class="course-week-days">'+rows+'</div></details>'
   }).join('')
-  show('<div class="row"><h2>'+collections[group]+'</h2>'+closeBtn()+'</div><p>'+courseLevel[level]+' · '+count+' рази на тиждень · 8 тижнів</p>'+(level>p.level?'<p>Навантаження адаптовано до твого рівня: '+grade[p.level]+'.</p>':'')+'<p>Повторюй цей розклад щотижня. Вправи залежать від історії занять.</p><label>Тиждень<select onchange="athlete.course('+group+','+i+',+this.value)">'+Array.from({length:8},(_,k)=>'<option '+(week===k+1?'selected':'')+'>'+(k+1)+'</option>').join('')+'</select></label>'+days)
+  const levelNotice=m.level>p.level?'<p class="course-muted">Навантаження адаптоване до твого рівня: '+esc(grade[p.level])+'. Вищий рівень можна обрати в профілі.</p>':''
+  const notice='<p class="course-muted">'+(group?'Для курсу потрібна еластична гумка. Якщо її немає, обери програму з власною вагою.':'* Для деяких вправ потрібна стійка стіна або опора.')+' Вправи та час залежать від підготовки, обмежень і історії. Наступні дні відкриваються після повного виконання попередніх.</p>'
+  courseShell(courseTitle(group),'closeCourse()',hero+progress+levelNotice+'<h2 class="course-section-title">'+s.total+' тренувальних днів</h2><div class="course-weeks">'+weeks+'</div><div class="course-guidance">'+notice+'</div>','course-overview-page')
+ }
+ function closeCourse(){courseModel=null;modal.close()}
+ function courseAccess(day){const m=courseModel;if(!m)return false;return courseProgress.status(state.history,m.id,m.count).days.some(x=>x.day===day&&x.status!=='locked')}
+ function courseDay(day){
+  const m=courseModel;if(!m||!courseAccess(day))return
+  const d=m.getPlan(day);m.day=day;m.dayPlan=structuredClone(d)
+  const good=d.items.length>0,done=courseProgress.status(state.history,m.id,m.count).days[day-1]?.status==='completed'
+  const head='<div class="course-day-summary"><span class="course-chip '+(done?'course-chip--done':'')+'">'+(done?'Завершено':'Тиждень '+Math.ceil(day/m.count))+'</span><h1>День '+day+'</h1><h3>'+esc(d.courseFocus)+'</h3><div class="course-meta">'+courseInfo(d)+'</div><p>'+esc(grade[d.context?.level??p.level])+' · '+esc(goals[d.context?.goal??p.goal])+'</p>'+
+   (d.notes?.length?d.notes.map(t=>'<p class="course-muted">'+esc(t)+'</p>').join(''):'')+'</div>'
+  const list=d.items.map((it,k)=>{
+   const x=lookup[it.key]
+   return b(courseThumb(x)+'<span class="course-day-text"><small>'+esc(it.part||x.group||'Вправа')+'</small><strong>'+esc(x.title_uk||x.name)+'</strong><small>'+esc(summary(it))+'</small></span><span class="course-state" aria-hidden="true">'+courseIcon('arrow')+'</span>','courseExercise('+k+')','course-exercise')
+  }).join('')
+  courseShell('День '+day,'course('+m.group+','+m.i+','+Math.ceil(day/m.count)+')',head+
+   '<h2 class="course-section-title">Вправи</h2><p class="course-muted">Натисни на вправу, щоб переглянути техніку, задіяні м’язи та кількість підходів.</p><div class="course-exercises">'+(list||'<div class="course-tech-copy"><p>Немає сумісних вправ. Перевір інвентар, рівень, навички та обмеження.</p></div>')+'</div>'+
+   '<p class="course-muted">Орієнтовний план для здорових дорослих. Не тренуйся через біль. Вивчай незнайому техніку з тренером.</p>'+
+   '<footer class="course-footer course-footer--start">'+(good?b(run?'Повернутися до активного тренування':done?'Повторити тренування':'Почати тренування','courseStart()','course-cta'):b('До профілю','courseProfile()','course-cta'))+'</footer>','course-day-page')
+ }
+ function courseProfile(){modal.close();go(4)}
+ function courseStart(){
+  if(run)return resumeView()
+  const m=courseModel;if(!m||!courseAccess(m.day)||!m.dayPlan?.items?.length)return
+  plan=structuredClone(m.dayPlan);start()
+ }
+ // Ready for a verified exercise-specific loop later. Generic artwork remains
+ // explicitly marked as thematic, never presented as a movement demonstration.
+ function courseMedia(x){
+  const demo=exerciseMedia.markup(x)
+  if(demo)return demo
+  const mapped=drillMap(x)
+  return mapped||courseIcon(x.fitness_subcategory||({2:'legs',3:'push',5:'core',0:'cardio'})[x.j]||'mob','Тематична іконка вправи')+'<p class="course-muted">Відеодемонстрацію ще не додано</p>'
+ }
+ function courseExercise(k){
+  const m=courseModel,d=m?.dayPlan;if(!d||!Number.isInteger(k)||!d.items[k])return
+  const it=d.items[k],x=lookup[it.key],n=d.items.length,title=x.title_uk||x.name,steps=x.route?.length?x.route:[x.instructions_ru||x.hint].filter(Boolean)
+  const levelLabel=({'foundation':'База','beginner':'Початковий','intermediate':'Середній','advanced':'Високий'})[x.level_group]||'Вправа'
+  const urls=(x.video_refs||[]).filter(v=>typeof v.url==='string'&&/^https:\/\//i.test(v.url))
+  const sources=urls.length?'<div class="course-tech-copy"><h3>Відеоджерела</h3>'+urls.slice(0,3).map(v=>'<p><a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">Відкрити джерело · YouTube ↗</a></p>').join('')+'<p>Посилання на джерело, не перевірена демонстрація саме цього руху.</p></div>':''
+  const technique='<div class="course-tech-copy"><h3>Як виконувати</h3>'+(x.setup?'<p>'+esc(x.setup)+'</p>':'')+'<ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(x.quality_and_errors_ru?'<h3>Поширені помилки</h3><p>'+esc(x.quality_and_errors_ru)+'</p>':'')+(x.safety_ru?'<h3>Безпека</h3><p>'+esc(x.safety_ru)+'</p>':'')+'</div>'
+  courseShell(title,'courseDay('+m.day+')','<div class="course-tech-art" aria-label="Демонстрація вправи">'+courseMedia(x)+'</div>'+
+   '<section class="course-muscles"><div class="course-muscle-head"><h3>Задіяні м’язи</h3><span class="course-chip">'+levelLabel+'</span></div>'+courseAnatomy.render(x)+'</section>'+
+   '<section class="course-tech-copy"><h3>Навантаження на цей день</h3><p>'+esc(summary(it))+' · '+it.rest+' с відпочинку</p><p>'+esc(kit(x))+'</p></section>'+technique+sources+
+   '<footer class="course-footer"><button type="button" '+(k===0?'disabled':'onclick="athlete.courseExercise('+(k-1)+')"')+'>‹ Назад</button><span><strong>'+(k+1)+'</strong> / '+n+'</span>'+b(k+1===n?'До дня':'Далі ›',k+1===n?'courseDay('+m.day+')':'courseExercise('+(k+1)+')','course-cta')+'</footer>','course-exercise-page')
  }
  const quickGroups=['Усе тіло','Прес','Ноги','Руки','Груди','Спина','Плечі','Схуднення']
  const quickIds=[[4,5,6,12,0],[3,3,3],[2,19,28,29],[18,27,26],[15,15,15],[16,16,16],[17,17,17],[30,5,0]]
@@ -275,7 +378,7 @@ const athlete=(()=>{
  }
  function results(){
   const list=[...new Set(catalog().map(x=>x.group))]
-  const found=catalog().filter(x=>(!browseGear||withGear(x,browseGear))&&(!filter.video||x.video_refs?.length)&&(!filter.free||freeGear(x))&&(!+filter.cat||x.group===list[filter.cat-1])&&(!+filter.lv||x.level_group===levels[filter.lv-1])&&(!filter.mine||matches(x))&&(!filter.fav||state.fav.includes(x.key))&&[x.name,x.alias,x.group,x.goal_ru,x.title_en,muscles[x.j],...(x.muscle_groups||[]).map(k=>boxingLibrary.muscle_catalog?.find(m=>m.id===k)?.title_ru||k),kit(x)].join(' ').toLowerCase().includes((filter.q||'').toLowerCase().trim()))
+  const found=catalog().filter(x=>(!browseGear||withGear(x,browseGear))&&(!filter.video||x.video_refs?.length||exerciseMedia.available(x))&&(!filter.free||freeGear(x))&&(!+filter.cat||x.group===list[filter.cat-1])&&(!+filter.lv||x.level_group===levels[filter.lv-1])&&(!filter.mine||matches(x))&&(!filter.fav||state.fav.includes(x.key))&&[x.name,x.alias,x.group,x.goal_ru,x.title_en,muscles[x.j],...(x.muscle_groups||[]).map(k=>boxingLibrary.muscle_catalog?.find(m=>m.id===k)?.title_ru||k),kit(x)].join(' ').toLowerCase().includes((filter.q||'').toLowerCase().trim()))
   $('#ptResults').innerHTML='<p>'+found.length+' вправ</p>'+found.map(x=>b('<small>'+esc(x.group)+' · '+level(x)+'</small><br>'+esc(x.name)+(state.fav.includes(x.key)?' ★':''),'card('+db.indexOf(x)+')','ptLink')).join('')
  }
  function card(i){
@@ -293,7 +396,7 @@ const athlete=(()=>{
    return
   }
   const series=x.j===3?push:x.mode&&x.j===5?plank:fit[x.j],pos=series.indexOf(x)
-  show('<div class="row"><small>'+level(x)+'</small>'+closeBtn()+'</div><h2>'+x.name+'</h2>'+pic+'<div class="ptGrid">'+actions+'</div>'+doseForCard()+'<p>'+kit(x)+' · '+muscles[x.j]+'</p>'+tile('Мета', ['Ритм','Координація','Сила ніг','Сила рук','Стабільність таза','Контроль корпусу','Рівновага','Контроль опори'][x.j])+tile('Як виконувати',x.hint)+tile('Типова помилка',mistakes[x.j])+tile('Простіше',pos>0?series[pos-1].hint:'Зменш амплітуду. Зроби один повільний повтор і перевір рівновагу.')+tile('Складніше',pos>=0&&pos<series.length-1?series[pos+1].hint:'Додай паузу в кінці руху, зберігаючи контроль.'))
+  show('<div class="row"><small>'+level(x)+'</small>'+closeBtn()+'</div><h2>'+x.name+'</h2>'+(exerciseMedia.available(x)?'<div class="exercise-demo">'+exerciseMedia.markup(x)+'</div>':pic)+'<div class="ptGrid">'+actions+'</div>'+doseForCard()+'<p>'+kit(x)+' · '+muscles[x.j]+'</p>'+tile('Мета', ['Ритм','Координація','Сила ніг','Сила рук','Стабільність таза','Контроль корпусу','Рівновага','Контроль опори'][x.j])+tile('Як виконувати',x.hint)+tile('Типова помилка',mistakes[x.j])+tile('Простіше',pos>0?series[pos-1].hint:'Зменш амплітуду. Зроби один повільний повтор і перевір рівновагу.')+tile('Складніше',pos>=0&&pos<series.length-1?series[pos+1].hint:'Додай паузу в кінці руху, зберігаючи контроль.'))
  }
  const none='<p>Немає сумісних вправ. Перевір рівень, навички, обмеження й інвентар у профілі.</p>'
  const summary=x=>x.sets+' × '+x.value+' '+units[x.mode]+(lookup[x.key]?.default_dose?.per_side?' на бік':'')+(x.rir!==null&&x.rir!==undefined&&x.mode==='reps'?' · запас '+x.rir+' повт.':'')
@@ -336,9 +439,10 @@ const athlete=(()=>{
  const current=()=>run.list[run.at]
  function start(){
   if(run)return resumeView()
-  if(!plan.items.length||plan.items.some(x=>!allowed(lookup[x.key],context())))return
+  if(plan.course){const c=courseProgress.parseId(plan.course.id);if(!c||boxing()||!courseProgress.status(state.history,plan.course.id,c.count).days.some(d=>d.day===plan.course.day&&d.status!=='locked'))return warn('Цей день ще закрито. Заверши попереднє тренування.')}
+  if(!plan.items.length||plan.items.some(x=>!allowed(lookup[x.key],context())))return plan.course?warn('План більше не сумісний із поточними параметрами.'):undefined
   modal.close()
-  run={title:plan.title,list:tasks(plan),context:context(),mode:state.mode,at:0,records:[],skipped:[],ms:0,total:0,since:Date.now(),rest:0}
+  run={title:plan.title,list:tasks(plan),context:context(),mode:state.mode,at:0,records:[],skipped:[],ms:0,total:0,since:Date.now(),rest:0,...(plan.course?{course:structuredClone(plan.course)}:{})}
   if(!p.mute)signal('enable')
   save();resumeView()
  }
@@ -378,6 +482,7 @@ const athlete=(()=>{
   const x=current(),a=lookup[x.key],next=run.rest?x:run.list[run.at+1],reps=x.mode==='reps'&&!run.rest
   return '<div class="ptPlayer">'+row(run.rest?'Відпочинок':x.mode==='round'?'Раунд '+run.list.slice(0,run.at+1).filter(it=>it.mode==='round').length:'Підхід '+(x.j+1)+' / '+x.sets,(run.at+1)+' / '+run.list.length)+
   '<progress value="'+run.at+'" max="'+run.list.length+'"></progress><h2>'+esc(run.rest?'Віднови дихання':a.name+(x.side?' · бік '+x.side+'/2':''))+'</h2><output id="ptClock"></output>'+
+  (!run.rest&&exerciseMedia.available(a)?'<div class="exercise-demo exercise-demo--player">'+exerciseMedia.markup(a)+'</div>':'')+
   (reps?'<label>Виконано повторів · ціль '+x.value+(a.default_dose?.per_side?' на бік · разом':'')+'<input id="ptReps" type="number" inputmode="numeric" min="1" max="999" value="'+esc(x.actual??x.value*(a.default_dose?.per_side?2:1))+'" oninput="athlete.reps(this.value)"></label>':'')+
   (reps&&!boxing()&&x.rir!==null&&x.rir!==undefined?'<label>Скільки ще чистих повторів залишилось?<select aria-label="Запас повторень" onchange="athlete.recordRir(this.value)"><option value="" '+(x.actualRir===undefined?'selected':'')+'>Не знаю</option>'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(x.actualRir===n?'selected':'')+'>'+(n===4?'4+':n)+'</option>').join('')+'</select></label>'+(x.rir!==undefined&&x.rir!==null?'<small>Ціль: залишити '+x.rir+' повтори в запасі. Не тренуйся через біль.</small>':''):'')+
   '<p>'+esc(run.rest?'Підготуйся до наступного підходу.':a.hint)+'</p>'+
@@ -393,10 +498,10 @@ const athlete=(()=>{
  const efforts=['Легко','Нормально','Важко']
  function complete(effort){
   if(!run?.done)return
-  if(run.records.length)state.history.push({mode:state.mode,day:today(),title:run.title,total:run.total,records:run.records,skipped:run.skipped||[],effort})
+  if(run.records.length)state.history.push({mode:state.mode,day:today(),title:run.title,total:run.total,records:run.records,skipped:run.skipped||[],effort,...(run.course?{course:run.course,courseComplete:courseProgress.completedRun(run)}:{})})
   const backup=run;run=null
   if(!save()){run=backup;if(backup.records.length)state.history.pop();return}
-  signal('stop');go(3)
+  signal('stop');if(backup.course){const parsed=courseProgress.parseId(backup.course.id);if(parsed){const g=parsed.group==='band'?1:0,ci=courses.findIndex(([l,n])=>courseProgress.courseId(g,l,n)===backup.course.id);if(ci>=0){go(2);course(g,ci);if(!courseProgress.completedRun(backup))warn('Результат збережено, але день не зараховано: завершення всіх підходів відкриє наступний день.');return}}}go(3)
  }
  function stats(){
   const h=history(),first=month+'-01',reps={}
@@ -432,7 +537,7 @@ const athlete=(()=>{
  setInterval(()=>{if(run?.since){run.ms=elapsed();run.since=Date.now();save()}},5000)
  document.addEventListener('visibilitychange',()=>{if(document.hidden){suspend();if(athleteMode&&run)renderPage()}})
  window.addEventListener('DOMContentLoaded',()=>{if(run){if(run.since){run.since=null;save()}screen='live';switchRole(true)}})
- return {browse,dots,slide,renderPage,expandShelf,course,courseDay(i){plan=structuredClone(weekPlans[i]);edit()},quickPreview,quickFilter,go,configure,generator,generate,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
+ return {browse,dots,slide,renderPage,expandShelf,course,courseDay,courseExercise,courseStart,closeCourse,courseProfile,quickPreview,quickFilter,go,configure,generator,generate,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
  clearGear(){document.querySelectorAll('[name=gear]').forEach(e=>e.checked=false)},
  setup(){if(run)return resumeView();screen='setup';renderPage()},switchMode,profile(){editBoxer();if(!boxing())for(const k of ['stance','focus'])modal.querySelector('[name='+k+']').closest('label').hidden=true},
  search(q){filter.q=q;results()},filters(el){filter.cat=el.children[0].value;filter.lv=el.children[1].value;results()},

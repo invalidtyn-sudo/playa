@@ -1,0 +1,266 @@
+/* Independent course journey. Coach, catalogue and player remain untouched. */
+.athleteMode .course-view {
+ --course-bg:#f4f0e8; --course-card:#fffdf9; --course-ink:#14171b;
+ --course-sub:#535c68; --course-line:#e5e1d8; --course-soft:#efebe2;
+ --course-blue:#1475ca; --course-blue-dark:#125b9d; --course-blue-soft:#e5f2ff;
+ --course-green:#17744b; --course-green-soft:#e3f3e9;
+ --course-shadow:0 10px 30px #30281b12,0 1px 4px #30281b0f;
+ --course-percent:0%;
+ --bg:var(--course-bg);--card:var(--course-card);--ink:var(--course-ink);
+ --sub:var(--course-sub);--line:var(--course-line);--soft:var(--course-soft);
+ --blue:var(--course-blue);--mint:var(--course-green);--foam:var(--course-green-soft);
+ color-scheme:light;background:var(--course-bg);color:var(--course-ink);
+ font:500 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ min-width:0;overflow-wrap:anywhere;
+}
+.athleteMode #modal.course-view,.athleteMode #modal:has(>.course-view) {
+ color-scheme:light;padding:0;margin:auto;width:min(100%,620px);max-width:620px;
+ max-height:100dvh;height:100dvh;border-radius:0;overscroll-behavior:contain;
+ overflow-y:auto;scrollbar-width:thin;scroll-behavior:auto;background:#f4f0e8;
+}
+.athleteMode #modal.course-view::backdrop,.athleteMode #modal:has(>.course-view)::backdrop {backdrop-filter:blur(3px);background:#14171b99}
+.athleteMode #modal:has(>.course-view)>.course-view {min-height:100%}
+.athleteMode .course-view .course-shell {
+ min-height:100%;display:flex;flex-direction:column;gap:0;width:100%;max-width:620px;
+ margin:0 auto;padding:0 clamp(12px,4.2vw,24px) calc(22px + env(safe-area-inset-bottom));
+}
+.athleteMode .course-view :is(h1,h2,h3,h4,p) {margin:0;color:var(--course-ink)}
+.athleteMode .course-view h1 {font-size:clamp(30px,8.5vw,40px);font-weight:850;line-height:1.08;letter-spacing:-.055em}
+.athleteMode .course-view h2 {font-size:clamp(21px,5.6vw,26px);font-weight:800;line-height:1.18;letter-spacing:-.035em}
+.athleteMode .course-view h3 {font-size:18px;font-weight:780;line-height:1.3;letter-spacing:-.025em}
+.athleteMode .course-view :is(p,small,.course-muted) {color:var(--course-sub);line-height:1.4}
+.athleteMode .course-view .course-muted {font-size:14px;font-weight:500}
+.athleteMode .course-view button:not(.libIcon,.libBack),.athleteMode #modal .course-view button:not(.libIcon,.libBack),.athleteMode #modal.course-view button:not(.libIcon,.libBack) {
+ color:var(--course-ink);background:none;border:0;text-align:left;border-radius:16px;
+ font:inherit;font-weight:650;padding:0;min-height:44px;min-width:44px;
+}
+.athleteMode .course-view :is(button,a,summary):focus-visible {outline:3px solid var(--course-blue-dark);outline-offset:3px}
+.athleteMode .course-view .course-header {
+ position:sticky;top:0;z-index:3;display:flex;justify-content:flex-start;align-items:center;gap:13px;
+ background:var(--course-bg);border-bottom:1px solid var(--course-line);
+ padding:calc(12px + env(safe-area-inset-top)) clamp(12px,4.2vw,24px) 12px;
+ margin:0 calc(-1 * clamp(12px,4.2vw,24px)) 0;
+}
+.athleteMode .course-view .course-header :is(h1,h2,h3) {flex:1;min-width:0;font-size:clamp(20px,5.5vw,25px);font-weight:820;line-height:1.18;letter-spacing:-.04em}
+.athleteMode .course-view button.course-back,.athleteMode #modal .course-view button.course-back,.athleteMode #modal.course-view button.course-back {
+ flex:0 0 auto;display:grid;place-items:center;font-size:26px;width:47px;height:47px;
+ border-radius:50%;background:var(--course-card);color:var(--course-ink);
+ box-shadow:0 4px 16px #30281b10;padding:0;
+}
+.athleteMode .course-view .course-back svg {width:24px;height:24px}
+
+/* Cover and today's workout. Images can reuse supplied thematic photo crops. */
+.athleteMode .course-view .course-hero {position:relative;isolation:isolate;padding:0 0 4px;margin:0 3px 13px}
+.athleteMode .course-view .course-hero-image {
+ position:relative;overflow:hidden;isolation:isolate;border-radius:50% 50% 21px 21px/42% 42% 21px 21px;
+ background:linear-gradient(135deg,#eadbca,#efe9dd);margin:0 auto;min-width:0;width:min(100%,510px);
+ height:clamp(194px,52vw,292px);
+}
+.athleteMode .course-view .course-hero-image>.ovCover,.athleteMode .course-view .course-hero-image>.ovPhoto,.athleteMode .course-view .course-hero-image img {width:100%;height:100%;display:block;border-radius:0;object-fit:cover}
+.athleteMode .course-view .course-hero-image::after {content:"";position:absolute;inset:52% 0 0;pointer-events:none;background:linear-gradient(180deg,transparent,#f4f0e88c)}
+.athleteMode .course-view .course-highlight {
+ position:relative;z-index:1;border-radius:28px;background:var(--course-card);
+ box-shadow:var(--course-shadow),0 12px 27px #30281b0e;
+ padding:clamp(17px,4.5vw,25px);margin:-40px 2px 0;display:grid;gap:11px;
+}
+.athleteMode .course-view .course-highlight :is(.course-kicker,small,.course-muted) {color:var(--course-sub);font-size:14px;font-weight:640}
+.athleteMode .course-view .course-highlight :is(h1,.course-day-name) {font-size:clamp(36px,10vw,51px);line-height:1.02;letter-spacing:-.065em;font-weight:860}
+.athleteMode .course-view .course-meta {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;color:var(--course-sub);font-size:14px;font-weight:570}
+.athleteMode .course-view .course-meta>* {display:inline-flex;align-items:center;gap:5px}
+.athleteMode .course-view .course-meta svg {width:17px;height:17px;flex:0 0 auto}
+.athleteMode .course-view .course-chip {
+ display:inline-flex;align-items:center;justify-content:center;justify-self:start;font-size:12px;font-weight:750;
+ line-height:1.25;letter-spacing:.025em;padding:6px 10px;min-height:25px;border-radius:99px;
+ color:var(--course-blue-dark);background:var(--course-blue-soft);white-space:normal;
+}
+.athleteMode .course-view .course-chip--done {color:var(--course-green);background:var(--course-green-soft)}
+.athleteMode .course-view .course-chip--neutral {color:var(--course-sub);background:var(--course-soft)}
+.athleteMode .course-view :is(button,a).course-cta,.athleteMode #modal .course-view button.course-cta,.athleteMode #modal.course-view button.course-cta {
+ display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:750;line-height:1.2;
+ background:var(--course-blue)!important;color:white!important;border-radius:20px;min-height:55px;width:100%;
+ padding:13px 19px;box-shadow:0 8px 18px #1475ca36;margin:5px 0 0;text-decoration:none;
+}
+.athleteMode .course-view button.course-cta:disabled {background:var(--course-line)!important;color:var(--course-sub)!important;box-shadow:none}
+.athleteMode .course-view .course-cta>svg {height:22px;width:22px}
+
+/* Real course progress */
+.athleteMode .course-view .course-progress {
+ display:flex;align-items:center;gap:clamp(13px,4.5vw,21px);padding:clamp(15px,4.5vw,23px);
+ border-radius:25px;margin:0 3px 22px;background:var(--course-card);box-shadow:var(--course-shadow);
+}
+.athleteMode .course-view .course-ring {
+ flex:0 0 auto;width:clamp(68px,17vw,81px);aspect-ratio:1;display:grid;position:relative;place-items:center;
+ isolation:isolate;border-radius:50%;background:conic-gradient(var(--course-blue) var(--progress,var(--course-percent)),var(--course-line) 0);
+ color:var(--course-ink);font-size:clamp(16px,4vw,20px);letter-spacing:-.03em;font-weight:820;
+}
+.athleteMode .course-view .course-ring::before {content:"";position:absolute;inset:7px;z-index:-1;background:var(--course-card);border-radius:50%}
+.athleteMode .course-view .course-progress>:not(.course-ring) {flex:1;min-width:0}
+.athleteMode .course-view .course-progress strong {display:block;font-size:clamp(18px,4.9vw,23px);font-weight:760;line-height:1.3;letter-spacing:-.035em}
+.athleteMode .course-view .course-progress p {margin-top:4px}
+.athleteMode .course-view .course-progress .course-chip {margin-top:8px}
+.athleteMode .course-view .course-section-title {margin:3px 0 13px}
+
+/* Expandable weeks, session cards, sequential and completed states. */
+.athleteMode .course-view .course-weeks {display:grid;gap:14px;min-width:0;margin:12px 3px 0}
+.athleteMode .course-view .course-week {min-width:0;display:grid;gap:10px}
+.athleteMode .course-view .course-week-head {
+ background:var(--course-card);box-shadow:0 2px 6px #30281b09;border-radius:24px;min-height:83px;
+ padding:13px 15px;margin:0;display:flex;align-items:center;justify-content:flex-start;gap:13px;
+ position:relative;color:var(--course-ink);text-align:left;list-style:none;cursor:pointer;
+}
+.athleteMode .course-view .course-week-head::-webkit-details-marker {display:none}
+.athleteMode .course-view .course-week-head::marker {display:none;content:""}
+.athleteMode .course-view .course-week-head:after {
+ content:"";display:block;width:9px;height:9px;margin:0 4px 5px auto;flex:0 0 9px;transform:rotate(45deg);
+ border-right:2px solid var(--course-sub);border-bottom:2px solid var(--course-sub);
+}
+.athleteMode .course-view .course-week[open]>.course-week-head:after {transform:rotate(225deg);margin-bottom:0;margin-top:5px}
+.athleteMode .course-view .course-week-head:has(>.course-week-arrow)::after {display:none}
+.athleteMode .course-view .course-week-arrow {margin-left:auto;flex:0 0 auto;color:var(--course-sub)}
+.athleteMode .course-view .course-week[open] .course-week-arrow {transform:rotate(180deg)}
+.athleteMode .course-view .course-week-num {
+ flex:0 0 auto;display:grid;place-items:center;width:clamp(42px,10vw,52px);height:clamp(42px,10vw,52px);
+ font-weight:820;font-size:20px;border-radius:50%;align-self:center;background:var(--course-soft);color:var(--course-ink);
+}
+.athleteMode .course-view .course-week-head .course-week-info {min-width:0;flex:1}
+.athleteMode .course-view .course-week-head :is(strong,b) {display:block;font-size:clamp(20px,5.5vw,23px);line-height:1.2;font-weight:790;letter-spacing:-.035em}
+.athleteMode .course-view .course-week-head small {display:block;font-size:14px;font-weight:540;line-height:1.3;margin-top:4px}
+.athleteMode .course-view .course-week-days {display:grid;gap:10px;padding-left:clamp(7px,3vw,16px);margin:10px 0 0}
+.athleteMode .course-view :is(.course-week,.course-week-days)>.course-day {margin-top:9px}
+.athleteMode .course-view .course-week-days>.course-day:first-child {margin-top:0}
+.athleteMode .course-view .course-day,.athleteMode #modal .course-view button.course-day,.athleteMode #modal.course-view button.course-day {
+ display:grid;grid-template-columns:clamp(58px,17vw,74px) minmax(0,1fr) auto;align-items:center;text-align:left;
+ min-height:88px;width:100%;padding:10px 12px;gap:12px;border-radius:22px;background:var(--course-card);
+ box-shadow:0 2px 6px #30281b06;border:1px solid transparent;
+}
+.athleteMode .course-view .course-day-text {display:grid;gap:3px;min-width:0}
+.athleteMode .course-view .course-day-text :is(strong,b) {font-size:clamp(17px,4.7vw,22px);font-weight:770;line-height:1.2;letter-spacing:-.035em}
+.athleteMode .course-view .course-day-text small {font-size:13px;line-height:1.3}
+.athleteMode .course-view .course-thumb {
+ width:100%;height:auto;aspect-ratio:1;display:grid;place-items:center;border-radius:16px;
+ background:var(--course-soft);color:var(--course-sub);overflow:hidden;isolation:isolate;
+}
+.athleteMode .course-view .course-thumb :is(.ovCover,.ovPhoto,img,video) {width:100%;height:100%;border-radius:0;object-fit:cover}
+.athleteMode .course-view .course-thumb>svg {width:58%;height:auto}
+.athleteMode .course-view .course-state {
+ flex:none;display:grid;place-items:center;width:37px;height:37px;background:var(--course-soft);
+ color:var(--course-sub);border-radius:50%;font-size:20px;
+}
+.athleteMode .course-view .course-state svg {width:18px;height:18px}
+.athleteMode .course-view .course-day--current,.athleteMode #modal .course-view button.course-day--current,.athleteMode #modal.course-view button.course-day--current {border:2px solid var(--course-blue)!important;box-shadow:0 3px 11px #1475ca1a}
+.athleteMode .course-view .course-day--current .course-state {background:none;color:var(--course-blue-dark)}
+.athleteMode .course-view .course-day--locked {color:var(--course-sub)}
+.athleteMode .course-view .course-day--locked .course-thumb {filter:saturate(.5);opacity:.72}
+.athleteMode .course-view .course-day--locked .course-state {background:#e4e7e9;color:#5b6674}
+.athleteMode #modal .course-view button.course-day--locked:disabled,.athleteMode #modal.course-view button.course-day--locked:disabled,.athleteMode .course-view button.course-day--locked:disabled {opacity:1;color:var(--course-sub);background:var(--course-card)}
+.athleteMode .course-view .course-day--done .course-state {background:var(--course-green-soft);color:var(--course-green)}
+
+/* Day and exercise detail. */
+.athleteMode .course-view .course-day-summary {display:grid;gap:11px;border-radius:26px;padding:18px;margin:16px 0;background:var(--course-card);box-shadow:var(--course-shadow)}
+.athleteMode .course-view .course-exercises {display:grid;gap:10px;margin:14px 0 18px}
+.athleteMode .course-view .course-exercise,.athleteMode #modal .course-view button.course-exercise,.athleteMode #modal.course-view button.course-exercise {
+ display:grid;grid-template-columns:clamp(52px,16vw,66px) minmax(0,1fr) auto;align-items:center;gap:12px;
+ text-align:left;width:100%;padding:10px;min-height:77px;background:var(--course-card);border-radius:20px;box-shadow:0 2px 6px #30281b09;
+}
+.athleteMode .course-view .course-exercise :is(strong,b) {font-size:16px;line-height:1.2;letter-spacing:-.02em;font-weight:740}
+.athleteMode .course-view .course-exercise .course-state {background:none;color:var(--course-sub)}
+.athleteMode .course-view .course-exercise small {display:block;font-size:13px;line-height:1.35;margin-top:3px}
+.athleteMode .course-view .course-exercise:hover,.athleteMode .course-view button.course-day:not(:disabled):hover {box-shadow:0 4px 16px #30281b17}
+.athleteMode .course-view .course-tech-art {
+ display:grid;place-items:center;min-height:clamp(190px,52vw,315px);aspect-ratio:1.44;margin:15px 0 17px;
+ background:linear-gradient(180deg,#fff,#fff 72%,#f8f5ed);border:1px solid var(--course-line);
+ border-radius:49% 49% 22px 22px/49% 49% 22px 22px;box-shadow:0 10px 22px #30281b0f;
+ overflow:hidden;width:100%;position:relative;
+}
+.athleteMode .course-view .course-tech-art :is(img,video,.ovCover,.ovPhoto) {width:100%;height:100%;object-fit:contain;display:block;border-radius:0}
+.athleteMode .course-view .course-tech-art svg {width:min(76%,320px);height:auto;max-height:calc(100% - 24px)}
+.athleteMode .course-view .course-tech-art .course-muted {position:absolute;inset:auto 10px 10px;text-align:center;background:#fffdf9e6;border-radius:12px;padding:5px 8px;font-size:12px}
+.athleteMode .course-view .course-muscles {
+ background:var(--course-card);box-shadow:var(--course-shadow);padding:clamp(16px,4.5vw,23px);
+ border-radius:26px;display:grid;gap:16px;margin:0 0 16px;
+}
+.athleteMode .course-view .course-muscle-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.athleteMode .course-view .course-muscle-head :is(h2,h3) {font-size:clamp(17px,4.7vw,23px)}
+.athleteMode .course-view .course-muscle-head h3>svg {width:22px;height:22px;color:var(--course-blue)}
+.athleteMode .course-view .course-muscle-body {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;justify-items:center}
+.athleteMode .course-view .course-muscles svg:not(.course-muscle-head svg) {display:block;width:100%;max-width:430px;margin:auto;height:auto}
+.athleteMode .course-view .course-legend {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;color:var(--course-sub);font-size:13px}
+.athleteMode .course-view .course-legend>* {display:inline-flex;align-items:center;gap:7px}
+.athleteMode .course-view .course-legend :is(i,.course-legend-dot) {background:var(--course-blue);width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.athleteMode .course-view .course-legend>:nth-child(2) i,.athleteMode .course-view .course-legend .course-legend-dot--secondary {background:#81b6e8}
+.athleteMode .course-view .course-tech-copy {padding:18px;margin:0 0 16px;border-radius:22px;display:grid;gap:9px;background:var(--course-card)}
+.athleteMode .course-view .course-tech-copy p {font-size:14px}
+.athleteMode .course-view .course-tech-copy :is(ul,ol) {padding-left:22px;margin:0;color:var(--course-sub)}
+.athleteMode .course-view .course-tech-copy li {margin:6px 0;line-height:1.43}
+.athleteMode .course-view .course-tech-copy a {color:var(--course-blue-dark);background:var(--course-blue-soft)}
+
+/* Sticky day controls are reachable above the home indicator. */
+.athleteMode .course-view .course-footer {
+ z-index:4;position:sticky;bottom:0;margin:auto calc(-1 * clamp(12px,4.2vw,24px)) calc(-22px - env(safe-area-inset-bottom));
+ padding:12px clamp(12px,4.2vw,24px) calc(12px + env(safe-area-inset-bottom));background:var(--course-card);
+ border-top:1px solid var(--course-line);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;gap:8px;color:var(--course-ink);
+}
+.athleteMode .course-view .course-footer>:only-child {grid-column:1/-1}
+.athleteMode .course-view .course-footer button:not(.course-cta) {
+ background:var(--course-soft)!important;min-height:51px;min-width:0;border-radius:999px;color:var(--course-sub)!important;
+ font-size:14px;justify-content:center;text-align:center;white-space:nowrap;padding:9px 11px;
+}
+.athleteMode .course-view .course-footer button.course-cta {min-height:51px;border-radius:999px;font-size:15px;margin:0;padding:9px 13px;min-width:0;box-shadow:none;white-space:nowrap}
+.athleteMode .course-view .course-footer button:disabled {opacity:.62;box-shadow:none}
+.athleteMode .course-view .course-footer>span {font-size:15px;line-height:1.25;white-space:nowrap;font-weight:600;color:var(--course-sub);text-align:center}
+.athleteMode .course-view .course-footer>span strong {color:var(--course-ink);font-weight:780}
+.athleteMode .course-view .course-footer--start {grid-template-columns:1fr}
+.athleteMode .course-view .error {background:#fbe8e4;color:#8a2920;border-radius:16px;padding:13px}
+@media(max-width:600px) {
+ .athleteMode #modal.course-view,.athleteMode #modal:has(>.course-view) {width:100%;max-width:none;height:100dvh;margin:0}
+}
+@media(max-width:355px) {
+ .athleteMode .course-view .course-shell {padding-inline:10px}
+ .athleteMode .course-view .course-header {margin-inline:-10px;padding-inline:10px}
+ .athleteMode .course-view .course-footer {margin-inline:-10px;padding-inline:10px}
+ .athleteMode .course-view .course-day {gap:8px;padding-inline:8px;grid-template-columns:54px minmax(0,1fr) auto}
+ .athleteMode .course-view .course-state {width:30px;height:30px}
+}
+@media(min-width:601px) {
+ .athleteMode #modal.course-view,.athleteMode #modal:has(>.course-view) {height:min(100dvh,880px);max-height:calc(100dvh - 28px);border-radius:30px}
+}
+/* Explicit modal selectors win the athlete button defaults of client.css. */
+.athleteMode #modal .course-view .course-footer button.course-cta,
+.athleteMode #modal.course-view .course-footer button.course-cta {min-height:51px;border-radius:999px;font-size:15px;margin:0;padding:9px 13px;min-width:0;box-shadow:none;white-space:nowrap}
+.athleteMode #modal .course-view .course-footer button:not(.course-cta),
+.athleteMode #modal.course-view .course-footer button:not(.course-cta) {
+ min-height:51px;min-width:0;border-radius:999px;font-size:14px;justify-content:center;
+ text-align:center;white-space:nowrap;padding:9px 11px;
+}
+.athleteMode .course-view nav.course-footer {
+ width:auto;max-width:none;left:auto;right:auto;border-radius:0;
+ border-inline:0;border-bottom:0;box-shadow:none;backdrop-filter:none;
+}
+.athleteMode .course-view :is(.course-footer,.course-header) {isolation:isolate}
+.athleteMode .course-view .course-footer button svg {width:18px;height:18px;flex:none}
+/* Course typography follows the calm, readable reference, not the app's
+   existing italic sports headings (which remain unchanged elsewhere). */
+.athleteMode #modal .course-view :is(h1,h2,h3,h4),
+.athleteMode .course-view :is(h1,h2,h3,h4) {
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+ font-style:normal!important;text-transform:none!important;
+}
+.athleteMode .course-view .course-tech-art>svg[aria-label="Тематична іконка вправи"] {width:clamp(80px,24%,132px);color:var(--course-sub)}
+.athleteMode .course-view .course-tech-art:has(>svg[aria-label="Тематична іконка вправи"]) {background:linear-gradient(180deg,#fff,#faf7f0)}
+.athleteMode #modal .course-view :is(h1,h2,h3,h4) {transform:none!important}
+.athleteMode #modal .course-view h1 {font-weight:850!important}
+.athleteMode #modal .course-view h2 {font-weight:800!important}
+.athleteMode #modal .course-view h3 {font-weight:760!important}
+body.athleteMode:has(#modal[open]>.course-view) {overflow:hidden}
+.athleteMode .course-view .course-guidance {margin:16px 3px 0;padding:14px;display:grid;gap:8px;border-radius:18px;background:var(--course-card)}
+.athleteMode .course-view .course-header h2[tabindex="-1"]:focus {outline:none!important}
+
+/* An exercise's own demo, never played on its list/thumbnail. */
+.exercise-demo {margin:12px 0;max-width:100%;border-radius:16px;overflow:hidden;background:#151619}
+.exercise-demo :is(video,img) {display:block;width:100%;aspect-ratio:7/4;object-fit:contain;background:#151619}
+.exercise-demo--player {max-width:480px;margin-inline:auto}
+.exercise-demo-fallback {padding:12px;text-align:center;background:var(--course-card,#fff);color:#303944;font-size:13px}
+.exercise-demo-video[hidden],.exercise-demo-img[hidden],.exercise-demo-fallback[hidden] {display:none!important}
+.athleteMode .course-view .course-tech-art .exercise-demo-video {background:#151619}
+.athleteMode .course-view .course-tech-art .exercise-demo-fallback {position:absolute;inset: auto 12px 12px}
