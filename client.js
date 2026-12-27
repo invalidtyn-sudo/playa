@@ -263,19 +263,19 @@ const athlete=(()=>{
   const weeks=s.weeks.map(w=>{
    const ds=w.days.map(x=>m.getPlan(x.day))
    const rows=w.days.map((x,j)=>{
-    const d=ds[j],locked=x.status==='locked',done=x.status==='completed'
-    const badge=done?'<span class="course-chip course-chip--done">Завершено</span>':locked?'':'<span class="course-chip">Далі за планом</span>'
-    const label=locked?'Закрито до завершення попереднього дня':done?'Завершено':'Відкрити'
-    return '<button type="button" class="course-day course-day--'+(locked?'locked':done?'done':'current')+'" '+(locked?'disabled aria-disabled="true"':'onclick="athlete.courseDay('+x.day+')"')+' aria-label="'+esc('День '+x.day+' · '+d.courseFocus+' · '+label)+'">'+courseThumb(lookup[d.items[0]?.key])+'<span class="course-day-text"><strong>День '+x.day+'</strong>'+badge+'<small>'+esc(d.courseFocus)+'</small><small>'+esc(d.items.length?period(d)+' · '+d.items.length+' впр.':'Немає сумісного плану')+'</small></span><span class="course-state" aria-hidden="true">'+courseIcon(locked?'lock':done?'tick':'arrow')+'</span></button>'
+    const d=ds[j],current=x.status==='current',done=x.status==='completed'
+    const badge=done?'<span class="course-chip course-chip--done">Завершено</span>':current?'<span class="course-chip">Далі за планом</span>':''
+    const label=done?'Завершено · повторити':'Відкрити'
+    return '<button type="button" class="course-day course-day--'+(done?'done':current?'current':'available')+'" onclick="athlete.courseDay('+x.day+')"'+' aria-label="'+esc('День '+x.day+' · '+d.courseFocus+' · '+label)+'">'+courseThumb(lookup[d.items[0]?.key])+'<span class="course-day-text"><strong>День '+x.day+'</strong>'+badge+'<small>'+esc(d.courseFocus)+'</small><small>'+esc(d.items.length?period(d)+' · '+d.items.length+' впр.':'Немає сумісного плану')+'</small></span><span class="course-state" aria-hidden="true">'+courseIcon(done?'tick':'arrow')+'</span></button>'
    }).join('')
    return '<details class="course-week" '+(w.week===(openWeek??s.currentWeek)?'open':'')+'><summary class="course-week-head"><span class="course-week-num">'+w.week+'</span><span class="course-week-info"><strong>Тиждень '+w.week+'</strong><small>'+w.days.length+' тренування · '+rangeText(ds)+(w.completed?' · '+w.completed+' виконано':'')+'</small></span></summary><div class="course-week-days">'+rows+'</div></details>'
   }).join('')
   const levelNotice=m.level>p.level?'<p class="course-muted">Навантаження адаптоване до твого рівня: '+esc(grade[p.level])+'. Вищий рівень можна обрати в профілі.</p>':''
-  const notice='<p class="course-muted">'+(group?'Для курсу потрібна еластична гумка. Якщо її немає, обери програму з власною вагою.':'* Для деяких вправ потрібна стійка стіна або опора.')+' Вправи та час залежать від підготовки, обмежень і історії. Наступні дні відкриваються після повного виконання попередніх.</p>'
+  const notice='<p class="course-muted">'+(group?'Для курсу потрібна еластична гумка. Якщо її немає, обери програму з власною вагою.':'* Для деяких вправ потрібна стійка стіна або опора.')+' Вправи та час залежать від підготовки, обмежень і історії. Усі дні доступні одразу. Можна тренуватися в будь-якому порядку; прогрес зараховується за повністю завершені дні.</p>'
   courseShell(courseTitle(group),'closeCourse()',hero+progress+levelNotice+'<h2 class="course-section-title">'+s.total+' тренувальних днів</h2><div class="course-weeks">'+weeks+'</div><div class="course-guidance">'+notice+'</div>','course-overview-page')
  }
  function closeCourse(){courseModel=null;modal.close()}
- function courseAccess(day){const m=courseModel;if(!m)return false;return courseProgress.status(state.history,m.id,m.count).days.some(x=>x.day===day&&x.status!=='locked')}
+ function courseAccess(day){const m=courseModel;if(!m)return false;return Number.isInteger(day)&&day>=1&&day<=m.status.total}
  function courseDay(day){
   const m=courseModel;if(!m||!courseAccess(day))return
   const d=m.getPlan(day);m.day=day;m.dayPlan=structuredClone(d)
@@ -439,7 +439,7 @@ const athlete=(()=>{
  const current=()=>run.list[run.at]
  function start(){
   if(run)return resumeView()
-  if(plan.course){const c=courseProgress.parseId(plan.course.id);if(!c||boxing()||!courseProgress.status(state.history,plan.course.id,c.count).days.some(d=>d.day===plan.course.day&&d.status!=='locked'))return warn('Цей день ще закрито. Заверши попереднє тренування.')}
+  if(plan.course){const c=courseProgress.parseId(plan.course.id);if(!c||boxing()||!courseProgress.status(state.history,plan.course.id,c.count).days.some(d=>d.day===plan.course.day))return warn('Невідомий день курсу. Обери тренування з курсу.')}
   if(!plan.items.length||plan.items.some(x=>!allowed(lookup[x.key],context())))return plan.course?warn('План більше не сумісний із поточними параметрами.'):undefined
   modal.close()
   run={title:plan.title,list:tasks(plan),context:context(),mode:state.mode,at:0,records:[],skipped:[],ms:0,total:0,since:Date.now(),rest:0,...(plan.course?{course:structuredClone(plan.course)}:{})}
@@ -501,7 +501,7 @@ const athlete=(()=>{
   if(run.records.length)state.history.push({mode:state.mode,day:today(),title:run.title,total:run.total,records:run.records,skipped:run.skipped||[],effort,...(run.course?{course:run.course,courseComplete:courseProgress.completedRun(run)}:{})})
   const backup=run;run=null
   if(!save()){run=backup;if(backup.records.length)state.history.pop();return}
-  signal('stop');if(backup.course){const parsed=courseProgress.parseId(backup.course.id);if(parsed){const g=parsed.group==='band'?1:0,ci=courses.findIndex(([l,n])=>courseProgress.courseId(g,l,n)===backup.course.id);if(ci>=0){go(2);course(g,ci);if(!courseProgress.completedRun(backup))warn('Результат збережено, але день не зараховано: завершення всіх підходів відкриє наступний день.');return}}}go(3)
+  signal('stop');if(backup.course){const parsed=courseProgress.parseId(backup.course.id);if(parsed){const g=parsed.group==='band'?1:0,ci=courses.findIndex(([l,n])=>courseProgress.courseId(g,l,n)===backup.course.id);if(ci>=0){go(2);course(g,ci);if(!courseProgress.completedRun(backup))warn('Результат збережено, але день не зараховано до прогресу: виконай усі підходи, щоб зарахувати цей день.');return}}}go(3)
  }
  function stats(){
   const h=history(),first=month+'-01',reps={}

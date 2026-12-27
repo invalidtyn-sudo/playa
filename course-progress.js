@@ -52,7 +52,7 @@ const courseProgress = (() => {
 
   // "Done" by itself is not enough: v53's end() also sets done on early exit.
   // Every planned task must have an actual record; skipping the last task cannot
-  // accidentally unlock another day. Lower rep counts still count as performed
+  // accidentally credit a course day. Lower rep counts still count as performed
   // (the existing adaptive training system uses actual reps and perceived effort).
   // This is a workout-adherence indicator, never a medical readiness test.
   function completedRun(run) {
@@ -91,7 +91,7 @@ const courseProgress = (() => {
       completed: w.days.filter(d => done.has(d.day)).length,
       days: w.days.map(d => ({
         ...d,
-        status: done.has(d.day) ? 'completed' : d.day === nextDay ? 'current' : 'locked'
+        status: done.has(d.day) ? 'completed' : d.day === nextDay ? 'current' : 'available'
       }))
     }));
     return {
