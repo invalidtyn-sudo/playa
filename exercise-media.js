@@ -20,7 +20,30 @@ const exerciseMedia=(()=>{
   const fallback='<p class="exercise-demo-fallback" hidden>Демонстрація недоступна. Скористайся описом техніки нижче.</p>'
   const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
   if(/\.gif$/i.test(a.url))return '<img class="exercise-demo-img" src="'+safe(a.url)+'" alt="'+label+'" loading="lazy"'+failure+'>'+fallback
-  return '<video class="exercise-demo-video" controls muted loop playsinline '+(autoplay&&!reduce?'autoplay ':'')+'preload="metadata" aria-label="'+label+'" '+(a.poster?'poster="'+safe(a.poster)+'" ':'')+'src="'+safe(a.url)+'"'+failure+'></video>'+fallback
+  // GIF-like surface: no native transport panel. The whole frame is a
+  // keyboard-accessible play/pause button; reduced motion still starts paused.
+  return '<button type="button" class="exercise-loop" data-demo-label="'+label+'" aria-label="Відтворити · '+label+'" onclick="exerciseMedia.toggle(this)">'+
+   '<video class="exercise-demo-video" muted loop playsinline '+(autoplay&&!reduce?'autoplay ':'')+'preload="metadata" aria-hidden="true" '+(a.poster?'poster="'+safe(a.poster)+'" ':'')+'src="'+safe(a.url)+'" onplay="exerciseMedia.sync(this)" onpause="exerciseMedia.sync(this)" onerror="exerciseMedia.fail(this)"></video>'+
+   '<span class="exercise-loop-icon" aria-hidden="true">▶</span></button>'+fallback
  }
- return Object.freeze({asset,available:x=>!!asset(x),markup})
+ function sync(v){
+  const btn=v.parentElement,playing=!v.paused&&!v.ended
+  btn.classList.toggle('is-playing',playing)
+  btn.setAttribute('aria-label',(playing?'Призупинити':'Відтворити')+' · '+btn.dataset.demoLabel)
+  btn.querySelector('.exercise-loop-icon').textContent=playing?'Ⅱ':'▶'
+ }
+ function toggle(btn){
+  const v=btn.querySelector('video')
+  if(!v)return
+  if(v.paused||v.ended){
+   const promise=v.play()
+   if(promise&&typeof promise.catch==='function')promise.catch(()=>sync(v))
+  }else v.pause()
+ }
+ function fail(v){
+  const btn=v.parentElement
+  btn.hidden=true
+  btn.nextElementSibling.hidden=false
+ }
+ return Object.freeze({asset,available:x=>!!asset(x),markup,sync,toggle,fail})
 })()

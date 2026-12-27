@@ -10,7 +10,13 @@ for(const id of ['bx_strength_002','bx_strength_019','bx_strength_042','ft_stren
 assert.equal(m.asset({demo_url:'https://evil.test/video.mp4'}),null)
 assert.equal(m.asset({demo_url:'media/../secret.mp4'}),null)
 const html=m.markup({id:'bx_strength_016',title_uk:'Віджимання'})
-for(const attr of ['autoplay','loop','muted','playsinline','controls','preload="metadata"','poster="media/pushup-v6-poster.jpg"'])assert(html.includes(attr),attr)
+for(const attr of ['autoplay','loop','muted','playsinline','preload="metadata"','poster="media/pushup-v6-poster.jpg"'])assert(html.includes(attr),attr)
+assert(!/\bcontrols\b/.test(html),'no native video panel');
+assert(html.includes('class="exercise-loop"')&&html.includes('onclick="exerciseMedia.toggle(this)"'));
+const icon={textContent:''},attrs={};const mockButton={dataset:{demoLabel:'Вправа'},classList:{toggle(k,v){this.playing=v}},setAttribute(k,v){attrs[k]=v},querySelector(q){return q==='video'?mockVideo:icon},nextElementSibling:{hidden:true}};const mockVideo={parentElement:mockButton,paused:true,ended:false,play(){this.paused=false;m.sync(this);return Promise.resolve()},pause(){this.paused=true;m.sync(this)}};
+m.toggle(mockButton);assert.equal(mockVideo.paused,false);assert.equal(mockButton.classList.playing,true);assert.equal(attrs['aria-label'],'Призупинити · Вправа');
+m.toggle(mockButton);assert.equal(mockVideo.paused,true);assert.equal(icon.textContent,'▶');
+m.fail(mockVideo);assert.equal(mockButton.hidden,true);assert.equal(mockButton.nextElementSibling.hidden,false);
 c.matchMedia=()=>({matches:true});assert(!m.markup({id:'bx_strength_016'}).includes('autoplay'))
 assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,url))).digest('hex'),'31cc2c68bb39ef4305954aaedb4c711e600b49a92eca3c360126e1219785f2b9')
 const bytes=Uint8Array.from([0,1,2,3,4,5,6,7,8,9])
