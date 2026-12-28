@@ -1,0 +1,122 @@
+{
+  "schema": "tatami-exercise-media-v1",
+  "illustrative_only": true,
+  "items": [
+    {
+      "exercise_id": "bx_strength_016",
+      "revision": "6",
+      "legacy_aliases": [
+        "fit-3-2"
+      ],
+      "demo_url": "media/pushup-v6-loop.mp4",
+      "demo_poster": "media/pushup-v6-poster.jpg",
+      "width": 896,
+      "height": 512,
+      "duration_seconds": 4.0,
+      "fps": 24.0,
+      "frames": 96,
+      "codec": "h264",
+      "silent": true,
+      "loop": true,
+      "bytes": 226813,
+      "sha256": "31cc2c68bb39ef4305954aaedb4c711e600b49a92eca3c360126e1219785f2b9",
+      "poster_sha256": "4f6709baa02cac2c71ac4c6da6f6b31ccdc8f624813fa1d50761db6e8c67ed08"
+    },
+    {
+      "exercise_id": "bx_strength_001",
+      "revision": "6",
+      "legacy_aliases": [],
+      "demo_url": "media/bx_strength_001-v6-loop.mp4",
+      "demo_poster": "media/bx_strength_001-v6-poster.jpg",
+      "width": 704,
+      "height": 704,
+      "duration_seconds": 4.0,
+      "fps": 24.0,
+      "frames": 96,
+      "codec": "h264",
+      "silent": true,
+      "loop": true,
+      "bytes": 226242,
+      "sha256": "4f3b68b81804bce1e73043597742dc785d652430d0556e259f0e06a8d2d94de9",
+      "poster_sha256": "6ccbd0ce35bb4ce9011373a4c7ad103a53a60e783d093ea247dab688216b0bfb"
+    },
+    {
+      "exercise_id": "bx_strength_006",
+      "revision": "2",
+      "legacy_aliases": [
+        "fit-2-3"
+      ],
+      "demo_url": "media/bx_strength_006-v2-loop.mp4",
+      "demo_poster": "media/bx_strength_006-v2-poster.jpg",
+      "width": 704,
+      "height": 704,
+      "duration_seconds": 6.0,
+      "fps": 24.0,
+      "frames": 144,
+      "codec": "h264",
+      "silent": true,
+      "loop": true,
+      "bytes": 413210,
+      "sha256": "b164e7164bea02b83ddf4126dbfc44e95ee45a8abfaf852b3a94f4b8a02dc999",
+      "poster_sha256": "bd5a3ae735046c9072f15899aad2f9e033a358c8509bc1e76e07e7c3ccd8f0ed"
+    },
+    {
+      "exercise_id": "bx_strength_003",
+      "revision": "1",
+      "legacy_aliases": [
+        "fit-4-0"
+      ],
+      "demo_url": "media/bx_strength_003-v1-loop.mp4",
+      "demo_poster": "media/bx_strength_003-v1-poster.jpg",
+      "width": 896,
+      "height": 512,
+      "duration_seconds": 5.0,
+      "fps": 24.0,
+      "frames": 120,
+      "codec": "h264",
+      "silent": true,
+      "loop": true,
+      "bytes": 223916,
+      "sha256": "aff2b7d55ab2a12e5763b06ba537c06864b4bc1aac0f8494fd2403eaf087cde9",
+      "poster_sha256": "2dfc08c46e95a6d5163e226b9dda25b7442960d7469cedf4b9d5427ffa1380dd"
+    },
+    {
+      "exercise_id": "ft_end_002",
+      "revision": "3b",
+      "legacy_aliases": [],
+      "demo_url": "media/ft_end_002-v3b-loop.mp4",
+      "demo_poster": "media/ft_end_002-v3b-poster.jpg",
+      "width": 720,
+      "height": 720,
+      "duration_seconds": 4.0,
+      "fps": 24.0,
+      "frames": 96,
+      "codec": "h264",
+      "silent": true,
+      "loop": true,
+      "bytes": 349390,
+      "sha256": "a72d1329b66643ea3fe9a31d7031f2cd5161f887899ce8bcde8727f0bc9e2afa",
+      "poster_sha256": "b1ba3383c42457ec64646d94c54d1cc87077f1e48581f5fe929f77214217646b"
+    },
+    {
+      "exercise_id": "bx_strength_007",
+      "revision": "2",
+      "legacy_aliases": [
+        "fit-5-2"
+      ],
+      "demo_url": "media/bx_strength_007-v2-loop.mp4",
+      "demo_poster": "media/bx_strength_007-v2-poster.jpg",
+      "width": 896,
+      "height": 512,
+      "duration_seconds": 6.0,
+      "fps": 24.0,
+      "frames": 144,
+      "codec": "h264",
+      "silent": true,
+      "loop": true,
+      "bytes": 323780,
+      "sha256": "915911363c0739bf6edd2972d9433c0ebc0007e9d77186a469b9a0aa35e7ed7d",
+      "poster_sha256": "34ef26762747665b1c345c920c3363e1f7975bbf34d16b918894e0b9a7ee3efd"
+    }
+  ]
+}

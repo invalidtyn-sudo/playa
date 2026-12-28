@@ -305,17 +305,74 @@ const athlete=(()=>{
   const mapped=drillMap(x)
   return mapped||courseIcon(x.fitness_subcategory||({2:'legs',3:'push',5:'core',0:'cardio'})[x.j]||'mob','Тематична іконка вправи')+'<p class="course-muted">Відеодемонстрацію ще не додано</p>'
  }
+ // Shared FITNESS-only movement sheet. Its caller supplies the actual prescription
+ // and return action. A catalogue orientation is never substituted for a plan or set.
+ const detailSection=(heading,html)=>html?'<section class="course-tech-copy"><h3>'+heading+'</h3>'+html+'</section>':''
+ const detailP=text=>text?'<p>'+esc(text)+'</p>':''
+ function exerciseSheet(x,{back,loadTitle,load,footer,extra='',label=''}) {
+  if(boxing()||!x)return
+  const title=x.title_uk||x.name,steps=x.route?.length?x.route:[x.instructions_ru||x.hint].filter(Boolean)
+  const check=[x.checkpoint,x.quality_and_errors_ru||(!x.id&&x.j!==undefined?mistakes[x.j]:'')].filter(Boolean).map(detailP).join('')
+  const urls=(x.video_refs||[]).filter(v=>typeof v?.url==='string'&&/^https:\/\//i.test(v.url))
+  const sources=(x.source_ids||[]).map(id=>boxingLibrary.sources.find(v=>v.id===id)).filter(v=>typeof v?.url==='string'&&/^https:\/\//i.test(v.url))
+  const refs=urls.map(v=>'<p><a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">Відеоджерело ↗</a></p>').join('')+
+   sources.map(v=>'<p><a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">'+esc(v.title||'Джерело')+' ↗</a></p>').join('')
+  // Only inherit verified muscle IDs from an exact, pre-existing alias.
+  const displayAliases={'fit-2-3':'bx_strength_006','fit-5-2':'bx_strength_007'}
+  const anatomy=(x.primary_muscles?.length||x.secondary_muscles?.length)?x:lookup[aliases[x.key]||displayAliases[x.key]]||x
+  const legacySeries=x.j===undefined?null:x.j===3?push:x.mode&&x.j===5?plank:fit[x.j], pos=legacySeries?.indexOf(x)??-1
+  const recommendations=detailSection('Що потрібно вміти',(x.prerequisites_ru||[]).map(detailP).join(''))+
+   detailSection('Як спростити',detailP(x.regression_ru||(pos>0?legacySeries[pos-1].hint:'')))+
+   detailSection('Як ускладнити',detailP(x.progression_ru||(pos>=0&&pos<legacySeries.length-1?legacySeries[pos+1].hint:'')))
+  courseShell(title,back,(label?'<p class="course-context">'+esc(label)+'</p>':'')+
+   '<div class="course-tech-art" aria-label="Демонстрація вправи">'+courseMedia(x)+'</div>'+
+   '<section class="course-muscles"><div class="course-muscle-head"><h3>Задіяні м’язи</h3><span class="course-chip">'+esc(level(x)||'Вправа')+'</span></div>'+courseAnatomy.render(anatomy)+'</section>'+
+   detailSection(loadTitle,load+detailP(kit(x)))+detailSection('Мета',detailP(x.goal_ru))+
+   detailSection('Як виконувати',detailP(x.setup)+(steps.length?'<ol>'+steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':detailP('Інструкцію ще не додано.'))+detailP(x.repeat))+
+   detailSection('Самоперевірка',check)+detailSection('Безпека',(x.requires_coach?detailP('Потрібен нагляд тренера.'):'')+detailP(x.safety_ru))+
+   recommendations+(refs?'<details class="course-tech-copy"><summary>Джерела та перевірка</summary><p>Посилання на матеріал, не перевірена демонстрація саме цього руху.</p>'+refs+'</details>':'')+
+   extra+footer,'course-exercise-page')
+  if(x.route?.length>1)mountSteps(modal.querySelector('.course-exercise-page'),x)
+ }
+ const sheetDose=it=>detailP(summary(it)+' · '+it.rest+' с відпочинку')+detailP(it.note)
+ const sheetFooter=(k,n,go,back,backText)=>'<footer class="course-footer"><button type="button" '+(k===0?'disabled':'onclick="athlete.'+go+'('+(k-1)+')"')+'>‹ Назад</button><span><strong>'+(k+1)+'</strong> / '+n+'</span>'+b(k+1===n?backText:'Далі ›',k+1===n?back:go+'('+(k+1)+')','course-cta')+'</footer>'
+ const backFooter=(action,text)=>'<footer class="course-footer course-footer--start">'+b(text,action,'course-cta')+'</footer>'
  function courseExercise(k){
   const m=courseModel,d=m?.dayPlan;if(!d||!Number.isInteger(k)||!d.items[k])return
-  const it=d.items[k],x=lookup[it.key],n=d.items.length,title=x.title_uk||x.name,steps=x.route?.length?x.route:[x.instructions_ru||x.hint].filter(Boolean)
-  const levelLabel=({'foundation':'База','beginner':'Початковий','intermediate':'Середній','advanced':'Високий'})[x.level_group]||'Вправа'
-  const urls=(x.video_refs||[]).filter(v=>typeof v.url==='string'&&/^https:\/\//i.test(v.url))
-  const sources=urls.length?'<div class="course-tech-copy"><h3>Відеоджерела</h3>'+urls.slice(0,3).map(v=>'<p><a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">Відкрити джерело · YouTube ↗</a></p>').join('')+'<p>Посилання на джерело, не перевірена демонстрація саме цього руху.</p></div>':''
-  const technique='<div class="course-tech-copy"><h3>Як виконувати</h3>'+(x.setup?'<p>'+esc(x.setup)+'</p>':'')+'<ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(x.quality_and_errors_ru?'<h3>Поширені помилки</h3><p>'+esc(x.quality_and_errors_ru)+'</p>':'')+(x.safety_ru?'<h3>Безпека</h3><p>'+esc(x.safety_ru)+'</p>':'')+'</div>'
-  courseShell(title,'courseDay('+m.day+')','<div class="course-tech-art" aria-label="Демонстрація вправи">'+courseMedia(x)+'</div>'+
-   '<section class="course-muscles"><div class="course-muscle-head"><h3>Задіяні м’язи</h3><span class="course-chip">'+levelLabel+'</span></div>'+courseAnatomy.render(x)+'</section>'+
-   '<section class="course-tech-copy"><h3>Навантаження на цей день</h3><p>'+esc(summary(it))+' · '+it.rest+' с відпочинку</p><p>'+esc(kit(x))+'</p></section>'+technique+sources+
-   '<footer class="course-footer"><button type="button" '+(k===0?'disabled':'onclick="athlete.courseExercise('+(k-1)+')"')+'>‹ Назад</button><span><strong>'+(k+1)+'</strong> / '+n+'</span>'+b(k+1===n?'До дня':'Далі ›',k+1===n?'courseDay('+m.day+')':'courseExercise('+(k+1)+')','course-cta')+'</footer>','course-exercise-page')
+  const it=d.items[k],back='courseDay('+m.day+')'
+  exerciseSheet(lookup[it.key],{back,loadTitle:'Навантаження на цей день',load:sheetDose(it),footer:sheetFooter(k,d.items.length,'courseExercise',back,'До дня')})
+ }
+ let planReturn=null
+ function planExercise(k){
+  if(boxing()||!Number.isInteger(k)||!plan?.items?.[k])return
+  if(!modal.querySelector('.course-exercise-page'))planReturn={top:modal.scrollTop,k}
+  const it=plan.items[k],back='backToPlan()'
+  exerciseSheet(lookup[it.key],{back,label:plan.title,loadTitle:'Навантаження у тренуванні',load:sheetDose(it),footer:sheetFooter(k,plan.items.length,'planExercise',back,'До плану')})
+ }
+ function backToPlan(){
+  const saved=planReturn;planReturn=null;edit()
+  if(saved){modal.querySelector('[data-plan-index="'+saved.k+'"]')?.focus({preventScroll:true});modal.scrollTop=saved.top}
+ }
+ function liveExercise(){
+  if(boxing()||!run||run.done||run.rest)return
+  const it=current(),x=lookup[it.key];if(!x)return
+  const active=run,at=run.at,wasRunning=!!run.since
+  suspend();renderPage()
+  const backgroundDemo=app.querySelector('.exercise-demo--player video')
+  if(backgroundDemo){backgroundDemo.autoplay=false;backgroundDemo.pause()}
+  const back='dismissSheet()',returnText=wasRunning?'Продовжити підхід':'До тренування'
+  exerciseSheet(x,{back,label:wasRunning?'Таймер на паузі, поки відкрита картка. Повернись, щоб продовжити.':'Тренування залишається на паузі.',loadTitle:'Поточний підхід',load:detailP('Підхід '+(it.j+1)+' з '+it.sets+(it.side?' · бік '+it.side+'/2':''))+sheetDose(it),footer:backFooter(back,returnText)})
+  // Esc/native close and the in-sheet return controls restore the same set.
+  // Never automatically start a previously paused (or backgrounded) workout.
+  let interrupted=false
+  const guard=()=>{if(document.hidden)interrupted=true}
+  document.addEventListener('visibilitychange',guard)
+  modal.addEventListener('close',()=>{
+   document.removeEventListener('visibilitychange',guard)
+   if(run!==active||run.at!==at||run.done||run.rest||screen!=='live')return
+   if(wasRunning&&!interrupted&&!document.hidden){run.since=Date.now();save()}
+   renderPage()
+  },{once:true})
  }
  const quickGroups=['Усе тіло','Прес','Ноги','Руки','Груди','Спина','Плечі','Схуднення']
  const quickIds=[[4,5,6,12,0],[3,3,3],[2,19,28,29],[18,27,26],[15,15,15],[16,16,16],[17,17,17],[30,5,0]]
@@ -382,7 +439,15 @@ const athlete=(()=>{
   $('#ptResults').innerHTML='<p>'+found.length+' вправ</p>'+found.map(x=>b('<small>'+esc(x.group)+' · '+level(x)+'</small><br>'+esc(x.name)+(state.fav.includes(x.key)?' ★':''),'card('+db.indexOf(x)+')','ptLink')).join('')
  }
  function card(i){
-  const x=db[i],f=x.j!==undefined
+  const x=db[i];if(!x)return
+  if(!boxing()){
+   const q=p,ok=allowed(x,q)
+   const choice=ok?athletePlanner.entry(x,q,last()?.effort,{sport:state.mode,history:logs(),mastered:masteredFor(q)}):null
+   const load=choice?sheetDose({...choice,sets:choice.targetSets})+detailP('Стартовий орієнтир, не поточний підхід.') : detailP('Ця вправа не призначається автоматично за твоїх поточних налаштувань.')
+   const extra=detailSection('Моя бібліотека','<div class="ptGrid">'+b(state.fav.includes(x.key)?'★ В обраних':'☆ До обраних',"mark("+i+",'fav')")+b(state.skills.includes(x.key)?'✓ Освоєно':'Вмію виконувати',"mark("+i+",'skills')")+'</div>')
+   return exerciseSheet(x,{back:'dismissSheet()',loadTitle:'Орієнтир для тебе',load,extra,label:'Бібліотека вправ',footer:backFooter('dismissSheet()','Закрити картку')})
+  }
+  const f=x.j!==undefined
   const strengthMuscles=[2,3,4,5,5,2,5,6,6,7,2,2,4,6,6,3,5,6,3,2,3,4,2,5,3,2]
   const muscle=x.primary_muscles?.map(k=>boxingLibrary.muscle_catalog?.find(m=>m.id===k)?.title_ru||k).join(', ')||(x.key.startsWith('bx_strength_')?muscles[strengthMuscles[Number(x.key.slice(-3))-1]]:'')
   const pic='<div class="ptPic" role="img" aria-label="'+esc(x.group)+'">'+(f?icon(['M4 21l6-8 4 1 4 7M7 10l5-5 5 5 5-1M12 5v8','M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5','M4 20h7l-4-8h9l-3-8M6 7h14','M2 18h20M3 15l13-6 3 6M20 5a2 2 0 1 0 .1 0','M1 18h22M4 16l9-7 6 7','M4 19h16M5 15l5 2 4-8 6 1','M1 8h17l-1 9h-5M7 8v10','M4 20h16M4 16l9-3V3'][x.j],x.group):portrait(1))+'</div>'
@@ -418,7 +483,27 @@ const athlete=(()=>{
   plan=build(+f.get('program'),q);edit()
  }
 
+ function fitnessEditor(){
+  const q=context(),used=plan.items.map(it=>lookup[it.key])
+  const back='dismissSheet()', notes=(plan.notes||[]).map(detailP).join('')
+  const equipment=kit({equipment:[...new Set(used.filter(Boolean).flatMap(x=>[...neededGear(x),...(x.equipment_any_of?.filter(k=>q.gear.includes(k)).slice(0,1)||[])]))]})
+  const support=used.some(x=>x?.equipment?.includes('safe_wall')||x?.equipment_any_of?.includes('safe_wall'))?detailP('Для частини вправ потрібна стійка стіна або зазначена опора.'):''
+  const heading='<section class="course-day-summary"><span class="course-chip">'+esc(grade[q.level])+'</span><h1>'+esc(plan.title)+'</h1><div class="course-meta">'+courseInfo(plan)+'</div>'+detailP(goals[q.goal]+' · '+equipment)+support+notes+'</section>'
+  const list=plan.items.map((it,k)=>{
+   const x=used[k];if(!x)return ''
+   const item='<button type="button" class="course-exercise" data-plan-index="'+k+'" onclick="athlete.planExercise('+k+')">'+courseThumb(x)+'<span class="course-day-text"><small>'+esc(it.part||x.group||'Вправа')+'</small><strong>'+esc(x.title_uk||x.name)+'</strong><small>'+esc(summary(it))+'</small></span><span class="course-state" aria-hidden="true">'+courseIcon('arrow')+'</span></button>'
+   const fields=Object.entries({sets:'Підходи',value:units[it.mode],rest:'Відпочинок, с'}).map(([key,v])=>'<label>'+v+'<input type="number" min="'+(key==='rest'?0:1)+'" max="'+(key==='sets'?10:600)+'" value="'+it[key]+'" onchange="athlete.change('+k+',this,\''+key+'\')"></label>').join('')
+   const actions=(k?b('↑ Вище','move('+k+',-1)'):'')+(k<used.length-1?b('↓ Нижче','move('+k+',1)'):'')+b('Замінити','choose('+k+')')+b('Прибрати','remove('+k+')')
+   return '<article class="fitness-plan-card">'+item+'<details class="fitness-dose"><summary>Налаштувати підходи</summary>'+detailP(it.note)+'<div class="fitness-dose-fields">'+fields+'</div><div class="ptGrid">'+actions+'</div></details></article>'
+  }).join('')
+  const tools='<div class="fitness-plan-tools">'+b(plan.circle?'Коловий порядок ✓':'За підходами','circle()')+b('＋ Додати вправу','choose(-1)')+(plan.items.length?b('Зберегти програму','preset()'):'')+'</div>'
+  const empty=plan.title==='Моє тренування'?detailP('Додай першу вправу, щоб зібрати тренування.'):none
+  courseShell('План тренування',back,heading+'<h2 class="course-section-title">Вправи</h2><p class="course-muted">Натисни на назву, щоб побачити техніку та задіяні м’язи.</p><div class="course-exercises">'+(list||empty)+'</div>'+tools+
+   '<p class="course-muted">Орієнтовний план для здорових дорослих. Не виконуй рухи через біль; незнайому техніку спочатку перевір із тренером.</p>'+
+   (plan.items.length?backFooter('start()',run?'Повернутися до активного заняття':'Почати тренування'):''),'fitness-plan-page')
+ }
  function edit(){
+  if(!boxing())return fitnessEditor()
   const used=plan.items.map(x=>lookup[x.key]),q=context()
   show('<div class="row"><h2>'+esc(plan.title)+'</h2>'+closeBtn()+'</div><p>'+grade[q.level]+' · '+goals[q.goal]+' · '+period(plan)+'</p><p>'+kit({equipment:[...new Set(used.flatMap(x=>[...neededGear(x),...(x.equipment_any_of?.filter(k=>q.gear.includes(k)).slice(0,1)||[])]))]})+'</p>'+
   (plan.notes?.map(n=>'<p class="muted">'+esc(n)+'</p>').join('')||'')+(used.some(x=>x.equipment.includes('safe_wall')||x.equipment_any_of?.includes('safe_wall'))?'<p class="muted">Для частини вправ потрібна стійка стіна або зазначена опора.</p>':'')+'<p class="muted">Орієнтовний план для здорових дорослих. Не виконуй рухи через біль; незнайому техніку спочатку перевір із тренером.</p>'+(plan.items.length?b(run?'Повернутися до активного заняття':'Почати тренування','start()','ptMain'):plan.title==='Моє тренування'?'<p>Додай першу вправу, потім обери кількість підходів та відпочинок.</p>':none)+
@@ -486,6 +571,7 @@ const athlete=(()=>{
   (reps?'<label>Виконано повторів · ціль '+x.value+(a.default_dose?.per_side?' на бік · разом':'')+'<input id="ptReps" type="number" inputmode="numeric" min="1" max="999" value="'+esc(x.actual??x.value*(a.default_dose?.per_side?2:1))+'" oninput="athlete.reps(this.value)"></label>':'')+
   (reps&&!boxing()&&x.rir!==null&&x.rir!==undefined?'<label>Скільки ще чистих повторів залишилось?<select aria-label="Запас повторень" onchange="athlete.recordRir(this.value)"><option value="" '+(x.actualRir===undefined?'selected':'')+'>Не знаю</option>'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(x.actualRir===n?'selected':'')+'>'+(n===4?'4+':n)+'</option>').join('')+'</select></label>'+(x.rir!==undefined&&x.rir!==null?'<small>Ціль: залишити '+x.rir+' повтори в запасі. Не тренуйся через біль.</small>':''):'')+
   '<p>'+esc(run.rest?'Підготуйся до наступного підходу.':a.hint)+'</p>'+
+  (!boxing()&&!run.rest?b('Техніка та м’язи · пауза','liveExercise()','ptLink'):'')+
   (next?row('Далі',esc(lookup[next.key].name)):'<small>Останній підхід</small>')+
   '<div class="ptControls">'+b(run.since?'Пауза':'Продовжити','pause()')+b(run.rest?'Далі':'Готово','finish()','ptMain')+
   (!run.rest?b('Пропустити','finish(true)')+b('Замінити','swap()'):'')+'</div>'+b('Завершити заняття','end()','ptLink')+'</div>'
@@ -537,16 +623,16 @@ const athlete=(()=>{
  setInterval(()=>{if(run?.since){run.ms=elapsed();run.since=Date.now();save()}},5000)
  document.addEventListener('visibilitychange',()=>{if(document.hidden){suspend();if(athleteMode&&run)renderPage()}})
  window.addEventListener('DOMContentLoaded',()=>{if(run){if(run.since){run.since=null;save()}screen='live';switchRole(true)}})
- return {browse,dots,slide,renderPage,expandShelf,course,courseDay,courseExercise,courseStart,closeCourse,courseProfile,quickPreview,quickFilter,go,configure,generator,generate,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
+ return {browse,dots,slide,renderPage,planExercise,backToPlan,liveExercise,dismissSheet(){modal.close()},expandShelf,course,courseDay,courseExercise,courseStart,closeCourse,courseProfile,quickPreview,quickFilter,go,configure,generator,generate,coach(){screen='';tab=0;switchRole(false)},preview,edit,card,choose,start,finish,complete,resumeView,pause:togglePause,
  clearGear(){document.querySelectorAll('[name=gear]').forEach(e=>e.checked=false)},
  setup(){if(run)return resumeView();screen='setup';renderPage()},switchMode,profile(){editBoxer();if(!boxing())for(const k of ['stance','focus'])modal.querySelector('[name='+k+']').closest('label').hidden=true},
  search(q){filter.q=q;results()},filters(el){filter.cat=el.children[0].value;filter.lv=el.children[1].value;results()},
  toggle(k){filter[k]=!filter[k];renderPage()},
- mark(i,k){const v=db[i].key;state[k]=state[k].includes(v)?state[k].filter(x=>x!==v):state[k].concat(v);save();modal.close();renderPage();card(i)},
+ mark(i,k){const v=db[i].key;state[k]=state[k].includes(v)?state[k].filter(x=>x!==v):state[k].concat(v);save();if(boxing())modal.close();renderPage();card(i)},
  custom(){plan={title:'Моє тренування',items:[],circle:false,mode:state.mode,context:structuredClone(p)};edit()},
  load(i){plan=structuredClone(state.saved[i]);if(plan.items.some(x=>!allowed(lookup[x.key],context())))return show(none+closeBtn());edit()},
  preset(){const t=prompt('Назва програми',plan.title)?.trim();if(!t)return;plan.title=t;plan.mode=state.mode;state.saved.push(structuredClone(plan));save();modal.close();go(1)},
- change(i,input,k){if(!input.checkValidity()||!input.value){input.value=plan.items[i][k];return}plan.items[i][k]=+input.value;const top=modal.scrollTop;edit();modal.querySelectorAll('details')[i].open=true;modal.scrollTop=top},
+ change(i,input,k){if(!input.checkValidity()||!input.value){input.value=plan.items[i][k];return}if(!boxing()&&plan.items[i][k]===+input.value)return;plan.items[i][k]=+input.value;const top=modal.scrollTop;edit();modal.querySelectorAll('details')[i].open=true;modal.scrollTop=top},
  move(i,n){const a=plan.items;a.splice(i+n,0,a.splice(i,1)[0]);edit()},circle(){plan.circle=!plan.circle;edit()},remove(i){plan.items.splice(i,1);edit()},
  narrow(el){for(const e of $('#ptOptions').children)e.hidden=!e.innerText.toLowerCase().includes(el.value.toLowerCase())},
  replace(i,j,live){const x=db[j];if(!allowed(x,live?run.context||p:context()))return;if(live){run.total+=run.ms;delete current().actual;delete current().actualRir;const next=entry(x,run.context||p);current().key=x.key;current().value=Math.min(current().value,next.value);current().rir=next.rir;current().repRange=next.repRange;current().rest=current().side===1?0:Math.max(current().rest,next.rest);run.ms=0;save();resumeView()}else{if(i<0)plan.items.push(entry(x));else plan.items[i]={...entry(x),part:plan.items[i].part};edit()}},

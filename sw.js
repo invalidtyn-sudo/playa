@@ -1,14 +1,21 @@
-const cacheName='tatami-'+self.registration.scope+'-56'
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./tatami-v2.png','./apple-touch-icon.png','./motion.js','./style.css','./Inter.ttf','./RussoOne.ttf','./core.js','./storage.js','./portraits.js','./plans.js','./calendar.js','./schedule.js','./projects.js','./forms.js','./tools.js','./library.js?v=54r1','./library-import.js','./fitness-expansion.js','./exercise-media.js?v=56','./media/pushup-v6-loop.mp4','./media/pushup-v6-poster.jpg','./app.js','./fitness-dose.js','./athlete-planner.js','./client.js?v=55','./client.css','./course.css?v=56','./course-progress.js?v=55','./course-anatomy.js?v=54r1','./overview.png','./overview-fitness.png','./titanium-calendar.png','./titanium-projects.png','./titanium-timer.png','./titanium-plans.png'].map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
+const cacheName='tatami-'+self.registration.scope+'-57'
+self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./tatami-v2.png','./apple-touch-icon.png','./motion.js','./style.css','./Inter.ttf','./RussoOne.ttf','./core.js','./storage.js','./portraits.js','./plans.js','./calendar.js','./schedule.js','./projects.js','./forms.js','./tools.js','./library.js?v=54r1','./library-import.js','./fitness-expansion.js','./exercise-media.js?v=57','./media/pushup-v6-loop.mp4','./media/pushup-v6-poster.jpg','./app.js','./fitness-dose.js','./athlete-planner.js','./client.js?v=57','./client.css','./course.css?v=57','./course-progress.js?v=55','./course-anatomy.js?v=54r1','./overview.png','./overview-fitness.png','./titanium-calendar.png','./titanium-projects.png','./titanium-timer.png','./titanium-plans.png'].map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 
-// Local demo media is cached once (not a catalogue of large videos).
+// The original push-up remains installed for offline use. New small demos load
+// only when opened: store a complete 200 response even when the first request
+// is a Safari byte range. Never cache a partial response.
 // iOS/Safari sends byte-range requests, including during offline playback.
 async function demoResponse(request){
  const cache=await caches.open(cacheName)
- const stored=await cache.match(request.url)
+ let stored=await cache.match(request.url)
  if(!stored){
-  try{return await fetch(request)}catch{return new Response('Media unavailable',{status:503})}
+  try{
+   const full=await fetch(new Request(request.url,{credentials:'same-origin'}))
+   if(full.status!==200)return await fetch(request)
+   stored=full
+   try{await cache.put(request.url,full.clone())}catch{/* storage quota does not block playback */}
+  }catch{return new Response('Media unavailable',{status:503})}
  }
  const range=request.headers.get('Range')
  if(!range)return stored

@@ -4,3 +4,18 @@
 - Assigned only to canonical `bx_strength_016` and its existing ordinary push-up legacy alias `fit-3-2`. Neither file represents any other variation.
 - Character is a derivative of MakeHuman / MPFB2 CC0 graphics and rig asset data ([asset license](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md)), with anterior torso depth from Dan Ulrich's `GEO-body_male_realistic` in Blender Studio Human Base Meshes v1.4.1 ([official CC0 manifest](https://projects.blender.org/blender/blender/commit/4c4293010c2e21122b54681cd22556b727efbb11)). Garment and animation authored for this application. No third-party video or music.
 - 96 frames decoded and motion/cloth checked computationally. This is an illustrative animation, not a substitute for a qualified coach or certification of technique. Source rig archived separately; the PWA serves compact video only.
+
+## v57 additional exercise demonstrations
+
+`catalog-media.json` records the exact ID, validated legacy aliases, revision,
+filename, dimensions, duration, frame count, byte length, and SHA-256 of each
+release clip and its poster. The five additional videos use the same original
+avatar and author-created silent looping animation; the same CC0 asset
+provenance listed above applies. Ordinary squats v6, reverse lunges v2, glute
+bridge v1, jumping jack v3b, and dead bug v2 have separate exact mappings.
+Published v56 push-ups remain byte-for-byte unchanged. Load only an exercise's
+own clip, preserving its native proportions; no media downloads are made for
+list thumbnails. The additional videos are cached as complete responses when
+first opened, then support byte ranges during offline playback. These are
+illustrations pending qualified trainer review, not medical advice or
+certification of individual exercise technique.

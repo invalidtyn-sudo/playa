@@ -2,13 +2,26 @@
 // to knee, incline, narrow, explosive or other distinct push-up variations.
 const exerciseMedia=(()=>{
  const push=Object.freeze({url:'media/pushup-v6-loop.mp4',poster:'media/pushup-v6-poster.jpg'})
- const registry=Object.freeze({'bx_strength_016':push,'fit-3-2':push})
+ const localLoop=stem=>Object.freeze({url:'media/'+stem+'-loop.mp4',poster:'media/'+stem+'-poster.jpg'})
+ const squat=localLoop('bx_strength_001-v6')
+ const lunge=localLoop('bx_strength_006-v2')
+ const bridge=localLoop('bx_strength_003-v1')
+ const jack=localLoop('ft_end_002-v3b')
+ const deadBug=localLoop('bx_strength_007-v2')
+ const registry=Object.freeze({
+  bx_strength_016:push,'fit-3-2':push,
+  bx_strength_001:squat,
+  bx_strength_006:lunge,'fit-2-3':lunge,
+  bx_strength_003:bridge,'fit-4-0':bridge,
+  ft_end_002:jack,
+  bx_strength_007:deadBug,'fit-5-2':deadBug
+ })
  const localVideo=/^media\/[a-z0-9/_-]+\.(mp4|webm|gif)$/i
  const localPoster=/^media\/[a-z0-9/_-]+\.(jpg|jpeg|png|webp)$/i
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  function asset(x){
   if(!x)return null
-  const known=registry[x.id||x.key]
+  const k=x.id||x.key,known=Object.hasOwn(registry,k)?registry[k]:null
   if(known)return known
   return typeof x.demo_url==='string'&&localVideo.test(x.demo_url)?{url:x.demo_url,poster:typeof x.demo_poster==='string'&&localPoster.test(x.demo_poster)?x.demo_poster:''}:null
  }

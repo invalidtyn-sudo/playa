@@ -1,4 +1,4 @@
-/* Independent course journey. Coach, catalogue and player remain untouched. */
+/* Shared FITNESS movement sheets and the independent course journey. */
 .athleteMode .course-view {
  --course-bg:#f4f0e8; --course-card:#fffdf9; --course-ink:#14171b;
  --course-sub:#535c68; --course-line:#e5e1d8; --course-soft:#efebe2;
@@ -258,7 +258,7 @@ body.athleteMode:has(#modal[open]>.course-view) {overflow:hidden}
 
 /* An exercise's own demo, never played on its list/thumbnail. */
 .exercise-demo {margin:12px 0;max-width:100%;border-radius:16px;overflow:hidden;background:#151619}
-.exercise-demo :is(video,img) {display:block;width:100%;aspect-ratio:7/4;object-fit:contain;background:#151619}
+.exercise-demo :is(video,img) {display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;background:#151619}
 .exercise-demo--player {max-width:480px;margin-inline:auto}
 .exercise-demo-fallback {padding:12px;text-align:center;background:var(--course-card,#fff);color:#303944;font-size:13px}
 .exercise-demo-video[hidden],.exercise-demo-img[hidden],.exercise-demo-fallback[hidden] {display:none!important}
@@ -281,7 +281,21 @@ body.athleteMode:has(#modal[open]>.course-view) {overflow:hidden}
 .exercise-loop.is-playing .exercise-loop-icon {opacity:0}
 .exercise-loop.is-playing:focus-visible .exercise-loop-icon {opacity:1}
 .exercise-loop:focus-visible {outline:3px solid #2c9bff;outline-offset:-4px}
-.athleteMode .course-view .course-tech-art:has(>.exercise-loop) {background:#151619}
-.athleteMode .course-view .course-tech-art>.exercise-loop {height:100%;align-self:stretch}
-.athleteMode .course-view .course-tech-art>.exercise-loop video {width:100%;height:100%;object-fit:contain}
+.athleteMode .course-view .course-tech-art:has(>.exercise-loop) {background:#151619;aspect-ratio:auto;min-height:0;border-radius:22px}
+.athleteMode .course-view .course-tech-art>.exercise-loop {height:auto;align-self:stretch}
+.athleteMode .course-view .course-tech-art>.exercise-loop video {width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
 @media(prefers-reduced-motion:reduce) {.exercise-loop .exercise-loop-icon {transition:none}}
+
+/* Local fitness plan editor; never applied to boxing, coach or course shelves. */
+.athleteMode .course-view .course-context {margin:10px 2px 0;font-size:.9rem;color:var(--course-sub)}
+.athleteMode .course-view .fitness-plan-card {background:var(--course-card);border:1px solid var(--course-line);border-radius:20px;overflow:hidden}
+.athleteMode #modal .course-view .fitness-plan-card .course-exercise {box-shadow:none;border:0;border-radius:0}
+.athleteMode .course-view .fitness-dose {margin:0;padding:8px 13px 12px;background:var(--course-card);border:0;color:var(--course-ink)}
+.athleteMode .course-view .fitness-dose summary {min-height:40px;align-content:center;font-size:.9rem;font-weight:600;color:var(--course-blue-dark);cursor:pointer}
+.athleteMode .course-view .fitness-dose-fields,.athleteMode .course-view .fitness-plan-tools {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,99px),1fr));gap:8px;margin:6px 0 13px}
+.athleteMode .course-view .fitness-dose-fields label {display:grid;align-content:end;gap:4px;color:var(--course-sub);font-size:13px}
+.athleteMode #modal .course-view .fitness-dose-fields input {box-sizing:border-box;min-width:0;width:100%;min-height:42px;background:var(--course-bg);color:var(--course-ink);border:1px solid var(--course-line);border-radius:10px;padding:6px 9px}
+.athleteMode .course-view .fitness-plan-tools {margin-bottom:16px}
+.athleteMode .course-view.fitness-plan-page .course-footer {margin-top:16px}
+/* Lazy/offline media not viewed before: show the failure explanation rather than collapsing the art. */
+.athleteMode .course-view .course-tech-art:has(>.exercise-loop[hidden]) {min-height:120px}
