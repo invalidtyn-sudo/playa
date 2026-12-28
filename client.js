@@ -328,7 +328,7 @@ const athlete=(()=>{
    '<div class="course-tech-art" aria-label="Демонстрація вправи">'+courseMedia(x)+'</div>'+
    '<section class="course-muscles"><div class="course-muscle-head"><h3>Задіяні м’язи</h3><span class="course-chip">'+esc(level(x)||'Вправа')+'</span></div>'+courseAnatomy.render(anatomy)+'</section>'+
    detailSection(loadTitle,load+detailP(kit(x)))+detailSection('Мета',detailP(x.goal_ru))+
-   detailSection('Як виконувати',detailP(x.setup)+(steps.length?'<ol>'+steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':detailP('Інструкцію ще не додано.'))+detailP(x.repeat))+
+   detailSection('Як виконувати',detailP(x.setup)+(steps.length?'<ol>'+steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':detailP('Інструкцію ще не додано.')))+
    detailSection('Самоперевірка',check)+detailSection('Безпека',(x.requires_coach?detailP('Потрібен нагляд тренера.'):'')+detailP(x.safety_ru))+
    recommendations+(refs?'<details class="course-tech-copy"><summary>Джерела та перевірка</summary><p>Посилання на матеріал, не перевірена демонстрація саме цього руху.</p>'+refs+'</details>':'')+
    extra+footer,'course-exercise-page')

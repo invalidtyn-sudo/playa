@@ -104,6 +104,11 @@ def run(page):
     set_field(0,2);set_field(1,9);set_field(2,12)
     page.locator('.fitness-plan-card .course-exercise').first.click()
     assert '2 × 9' in page.locator('.course-exercise-page').inner_text() and '12 с відпочинку' in page.locator('.course-exercise-page').inner_text()
+    # The older exercise record carries a static repeat string with 3 sets at
+    # its starting template. It must not contradict the manually edited dose.
+    historical=page.evaluate("boxingLibrary.exercises.find(x=>x.id==='bx_strength_001').repeat")
+    assert historical and historical not in page.locator('.course-exercise-page').inner_text()
+    assert page.locator('.course-exercise-page ol li').count()>1 # technique retained
     hit('athlete.backToPlan()')
     page.once('dialog',lambda dialog:dialog.accept('QA перевірка карток'))
     hit('athlete.preset()')
@@ -121,6 +126,7 @@ def run(page):
         pre=state()['run'];hit('athlete.liveExercise()'); pause=state()['run']
         assert pause['since'] is None and pause['at']==pre['at'] and pause['ms']>=pre['ms']
         assert '2 × 9' in page.locator('.course-exercise-page').inner_text()
+        assert historical not in page.locator('.course-exercise-page').inner_text()
         if escape:close()
         else:hit('athlete.dismissSheet()')
         page.wait_for_function("!modal.open")
