@@ -31,12 +31,12 @@ for(const meta of manifest.items){
 }
 const bytes=Uint8Array.from([0,1,2,3,4,5,6,7,8,9])
 const lazy='https://example.test/playa/media/bx_strength_003-v1-loop.mp4'
-let online=false,cached=new Map(),networkCalls=0;
+let online=false,cached=new Map(),migrated=new Map(),networkCalls=0;
 const full=()=>new Response(bytes,{headers:{'Content-Type':'video/mp4'}})
 cached.set('https://example.test/playa/'+url,full())
 const sw=vm.createContext({self:{registration:{scope:'https://example.test/playa/'}},Request,Response,
  fetch:async req=>{if(!online)throw Error('offline');networkCalls++;assert(!req.headers.has('Range'),'network fill must fetch whole MP4');assert.equal(req.url,lazy);return full()},
- caches:{open:async()=>({match:async key=>cached.get(key)?.clone(),put:async(key,r)=>{assert.equal(r.status,200);cached.set(key,r)}})}})
+ caches:{match:async(key,options)=>{assert.equal(options.cacheName,"tatami-https://example.test/playa/-57r1");return migrated.get(key)?.clone()},open:async()=>({match:async key=>cached.get(key)?.clone(),put:async(key,r)=>{assert.equal(r.status,200);cached.set(key,r)}})}})
 run('sw.js',sw)
 const demo=vm.runInContext('demoResponse',sw)
 const req=range=>new Request('https://example.test/playa/'+url,{headers:range?{Range:range}:{}})
@@ -47,6 +47,17 @@ const req=range=>new Request('https://example.test/playa/'+url,{headers:range?{R
  }
  for(const r of ['bytes=10-','bytes=8-2','bytes=0-1,3-4','bytes=-0'])assert.equal((await demo(req(r))).status,416)
  assert.equal((await demo(new Request('https://example.test/playa/media/absent.mp4'))).status,503)
+
+ const earlier='https://example.test/playa/media/bx_strength_001-v6-loop.mp4'
+ migrated.set(earlier,full())
+ assert.equal((await demo(new Request(earlier,{headers:{Range:'bytes=0-1'}}))).status,206)
+ assert.equal(networkCalls,0,'same revision can play immediately offline after shell upgrade')
+ // Old lunge bytes and JSON must not masquerade as a new revision.
+ migrated.set('https://example.test/playa/media/bx_strength_006-v2-loop.mp4',full())
+ migrated.set('https://example.test/playa/media/catalog-media.json',full())
+ for(const missing of ['bx_strength_006-v3-loop.mp4','catalog-media.json']){
+  assert.equal((await demo(new Request('https://example.test/playa/media/'+missing))).status,503)
+ }
  online=true;
  let first=await demo(new Request(lazy,{headers:{Range:'bytes=1-5'}}))
  assert.equal(first.status,206);assert.equal(first.headers.get('Content-Range'),'bytes 1-5/10')

@@ -1,5 +1,5 @@
-const cacheName='tatami-'+self.registration.scope+'-57r1'
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./tatami-v2.png','./apple-touch-icon.png','./motion.js','./style.css','./Inter.ttf','./RussoOne.ttf','./core.js','./storage.js','./portraits.js','./plans.js','./calendar.js','./schedule.js','./projects.js','./forms.js','./tools.js','./library.js?v=54r1','./library-import.js','./fitness-expansion.js','./exercise-media.js?v=57','./media/pushup-v6-loop.mp4','./media/pushup-v6-poster.jpg','./app.js','./fitness-dose.js','./athlete-planner.js','./client.js?v=57r1','./client.css','./course.css?v=57','./course-progress.js?v=55','./course-anatomy.js?v=54r1','./overview.png','./overview-fitness.png','./titanium-calendar.png','./titanium-projects.png','./titanium-timer.png','./titanium-plans.png'].map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
+const cacheName='tatami-'+self.registration.scope+'-57r2'
+self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./tatami-v2.png','./apple-touch-icon.png','./motion.js','./style.css','./Inter.ttf','./RussoOne.ttf','./core.js','./storage.js','./portraits.js','./plans.js','./calendar.js','./schedule.js','./projects.js','./forms.js','./tools.js','./library.js?v=54r1','./library-import.js','./fitness-expansion.js','./exercise-media.js?v=57r2','./media/pushup-v6-loop.mp4','./media/pushup-v6-poster.jpg','./app.js','./fitness-dose.js','./athlete-planner.js','./client.js?v=57r1','./client.css','./course.css?v=57','./course-progress.js?v=55','./course-anatomy.js?v=54r1','./overview.png','./overview-fitness.png','./titanium-calendar.png','./titanium-projects.png','./titanium-timer.png','./titanium-plans.png'].map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 
 // The original push-up remains installed for offline use. New small demos load
@@ -9,6 +9,12 @@ self.onactivate=e=>e.waitUntil(self.clients.claim())
 async function demoResponse(request){
  const cache=await caches.open(cacheName)
  let stored=await cache.match(request.url)
+ // Keep already-downloaded v57r1 clips usable offline immediately after this
+ // shell update. Only the five exact, unchanged clips/posters reuse old bytes.
+ // Never look up V2 under V3 or reuse the unversioned catalog manifest.
+ if(!stored && /^media\/(?:pushup-v6|bx_strength_001-v6|bx_strength_003-v1|ft_end_002-v3b|bx_strength_007-v2)-(?:loop\.mp4|poster\.jpg)$/.test(request.url.slice(self.registration.scope.length))){
+  stored=await caches.match(request.url,{cacheName:'tatami-'+self.registration.scope+'-57r1'})
+ }
  if(!stored){
   try{
    const full=await fetch(new Request(request.url,{credentials:'same-origin'}))

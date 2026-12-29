@@ -11,7 +11,7 @@
 filename, dimensions, duration, frame count, byte length, and SHA-256 of each
 release clip and its poster. The five additional videos use the same original
 avatar and author-created silent looping animation; the same CC0 asset
-provenance listed above applies. Ordinary squats v6, reverse lunges v2, glute
+provenance listed above applies. Ordinary squats v6, reverse lunges v3, glute
 bridge v1, jumping jack v3b, and dead bug v2 have separate exact mappings.
 Published v56 push-ups remain byte-for-byte unchanged. Load only an exercise's
 own clip, preserving its native proportions; no media downloads are made for
@@ -19,3 +19,7 @@ list thumbnails. The additional videos are cached as complete responses when
 first opened, then support byte ranges during offline playback. These are
 illustrations pending qualified trainer review, not medical advice or
 certification of individual exercise technique.
+
+In v57r2 the reverse lunge V3 supersedes V2. Both canonical and existing exact
+legacy IDs use the new poster and clip. Old V2 URLs are retained for older
+open clients; no current mapping uses them. Other clips are unchanged.

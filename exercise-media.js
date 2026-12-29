@@ -4,7 +4,7 @@ const exerciseMedia=(()=>{
  const push=Object.freeze({url:'media/pushup-v6-loop.mp4',poster:'media/pushup-v6-poster.jpg'})
  const localLoop=stem=>Object.freeze({url:'media/'+stem+'-loop.mp4',poster:'media/'+stem+'-poster.jpg'})
  const squat=localLoop('bx_strength_001-v6')
- const lunge=localLoop('bx_strength_006-v2')
+ const lunge=localLoop('bx_strength_006-v3')
  const bridge=localLoop('bx_strength_003-v1')
  const jack=localLoop('ft_end_002-v3b')
  const deadBug=localLoop('bx_strength_007-v2')

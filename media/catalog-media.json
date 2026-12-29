@@ -42,12 +42,12 @@
     },
     {
       "exercise_id": "bx_strength_006",
-      "revision": "2",
+      "revision": "3",
       "legacy_aliases": [
         "fit-2-3"
       ],
-      "demo_url": "media/bx_strength_006-v2-loop.mp4",
-      "demo_poster": "media/bx_strength_006-v2-poster.jpg",
+      "demo_url": "media/bx_strength_006-v3-loop.mp4",
+      "demo_poster": "media/bx_strength_006-v3-poster.jpg",
       "width": 704,
       "height": 704,
       "duration_seconds": 6.0,
@@ -56,9 +56,9 @@
       "codec": "h264",
       "silent": true,
       "loop": true,
-      "bytes": 413210,
-      "sha256": "b164e7164bea02b83ddf4126dbfc44e95ee45a8abfaf852b3a94f4b8a02dc999",
-      "poster_sha256": "bd5a3ae735046c9072f15899aad2f9e033a358c8509bc1e76e07e7c3ccd8f0ed"
+      "bytes": 392570,
+      "sha256": "d05a54ede85d979b27a22f3ec6da59d176ff55cde06cf31f9a620d951ab99b0f",
+      "poster_sha256": "56a4d1126037ee3a8130223201e3455703d6a4f357f3ecef7399e54efcef6797"
     },
     {
       "exercise_id": "bx_strength_003",
